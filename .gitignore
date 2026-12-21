@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env*
+!.env.example
+playwright-report/
+test-results/
+coverage/
+*.tsbuildinfo
+.pnpm-store/
+
+!.env.staging.example
+!.env.production.example

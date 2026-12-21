@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "type": "module",
+  "name": "@vetpulse/api-client",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@supabase/supabase-js": "2"
+  }
+}
