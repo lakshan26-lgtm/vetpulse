@@ -1,0 +1,54 @@
+# VetPulse milestone tracker
+
+The [roadmap](docs/10-DEVELOPMENT-ROADMAP.md) defines exit criteria. Checkmarks track completed work. M00 and M01 cover the roadmap M1 web foundation.
+
+- [x] M0 — Document Phase 1 requirements, architecture, contracts, risks and decisions.
+- [x] M00 (roadmap M1) — Application initialization and web foundation.
+- [x] M01 — VetPulse UI design system, responsive shells and development showcase.
+- [x] Supabase foundation — SDK, local CLI configuration, public environment settings, type generation and initialization tests.
+- [x] M02 — Secure multi-tenant database foundation and SQL onboarding.
+- [x] M03 — Supabase Auth, hospital selection and role-based access.
+- [ ] Remaining roadmap M2 — Hospital onboarding UI, pending approval.
+- [ ] M3 — Trials, subscriptions and manual payment review.
+- [ ] M4 — Owners, pets and verified access.
+- [ ] M5 — Appointments.
+- [ ] M6 — Medical records and vaccinations.
+- [ ] M7 — Automated reminders.
+- [ ] M8 — Two-way messaging.
+- [ ] M9 — Release verification and recovery rehearsal.
+
+## M0 evidence and limits
+
+Review [product acceptance criteria](docs/01-PRODUCT-REQUIREMENTS.md), [open questions](docs/07-BUSINESS-RULES.md) and the [architecture decisions](docs/decisions/0001-shared-backend.md). Verify file presence and relative links. No application, migrations or deployed services exist in this milestone. Runtime tests are inapplicable.
+
+## M00 evidence and limits
+
+Workspace based on c1ce418. Installed dependencies, started the Vite server and inspected the welcome page in Chromium. Strict type checking, build, lint, three Vitest cases and two Playwright cases passed. See [README](README.md) for reproduction. The browser CDN denied access locally, so tests used system Chromium. GitHub-hosted CI and a full accessibility audit remain unverified.
+
+## M01 evidence and limits
+
+Workspace based on c1ce418. Run the [design system checks](docs/06-DESIGN-SYSTEM.md) with the [workspace commands](README.md). The production build, strict TypeScript, lint, 3 Vitest cases and 8 Chromium Playwright cases passed. Axe reported no violations in the tested states across both themes. The production route exclusion and 320px-wide navigation passed. Manual screen reader testing and other browser engines remain unverified. The logo is an SVG trace of the supplied artwork.
+
+No further milestone is approved. Layout previews have no authentication, business logic or Supabase integration.
+
+## Supabase foundation evidence and limits
+
+The workspace includes CLI 3.7.0, the JavaScript SDK, local project configuration, a lazy typed client, separate environment templates and a local type-generation command. No project migrations, business tables, authentication screens or remote links were added.
+
+Frozen installation, staging and production builds, strict TypeScript, ESLint, Prettier, 17 Vitest tests and 8 Playwright tests passed. The builds ran without hosted credentials. Vite configuration checks used synthetic values. No live staging or production connection was tested.
+
+- [x] M02 resolved database-only startup and type generation. Full-stack service health remains separate.
+
+## M02 evidence and limits
+
+Local Supabase PostgreSQL 17, based on workspace revision c1ce418. See [the local reset procedure](README.md#m02-local-database). Only the public database foundation and private evidence metadata policies are implemented. The database-only path used an equivalent single-layer image assembled from the official PostgreSQL filesystem and configuration because of the cloud Docker VFS storage overhead.
+
+Auth and Storage container health probes reported proxy errors during full-stack startup. Direct health requests succeeded, but end-to-end Auth and upload tests remain outside this database check. Payment review authority, staff management and activation remain restricted pending approval. No hosted migration or clinical work was performed.
+
+The local reset applied all three migrations and seeded both hospitals. All 50 SQL checks passed twice and regenerated types matched the clean database. Production build, strict type check, ESLint, formatting, 17 Vitest tests and 8 Chromium tests passed. No hosted deployment.
+
+## M03 evidence and limits
+
+Both new migrations applied locally and the database types were regenerated. Production build, lint, formatting, strict type checking, 26 Vitest tests, 14 Playwright tests and 66 SQL checks passed. The browser suite intercepts Supabase requests. A separate local Chromium run followed Mailpit invitation and recovery links, set passwords, signed in, fetched a VET membership from PostgREST, reached the trial dashboard and signed out. Temporary staff profiles and memberships were disabled after verification.
+
+Local container health probes and custom template loading encountered proxy errors. The stack was started with the CLI health-check override after direct local checks. The live email run used Supabase's default redirect flow. Token-hash handling was also exercised with local verification tokens. Hosted SMTP, deployed redirects and production settings were not tested. No business module or hosted deployment was included.

@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "type": "module",
+  "name": "@vetpulse/validation",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "zod": "4"
+  }
+}

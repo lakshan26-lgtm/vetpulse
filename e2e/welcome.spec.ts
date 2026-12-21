@@ -1,0 +1,31 @@
+import { test, expect } from '@playwright/test'
+test('keyboard greeting is validated and stays in memory', async ({ page }) => {
+  await page.goto('/')
+  const heading = page.getByRole('heading', { level: 1 })
+  await expect(heading).toHaveText('Welcome to VetPulse.')
+  await page.keyboard.press('Tab')
+  const trigger = page.getByRole('button', { name: 'Personalize' })
+  await expect(trigger).toBeFocused()
+  await page.keyboard.press('Enter')
+  const input = page.getByLabel('First name')
+  await expect(input).toBeFocused()
+  await input.press('Enter')
+  await expect(page.getByRole('alert')).toHaveText('Enter a name.')
+  await input.fill(' Maya ')
+  await input.press('Enter')
+  await expect(heading).toHaveText('Welcome, Maya.')
+  await expect(trigger).toBeFocused()
+  await page.reload()
+  await expect(heading).toHaveText('Welcome to VetPulse.')
+})
+test('narrow layout and dialog dismissal', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Personalize' }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toBeHidden()
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320)
+})

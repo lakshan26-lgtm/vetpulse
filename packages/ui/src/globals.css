@@ -1,0 +1,65 @@
+@import '@fontsource-variable/inter/index.css';
+@import 'tailwindcss';
+@source "./components";
+@source "../../../apps/web/src";
+@theme {
+  --font-sans: 'Inter Variable', sans-serif;
+  --font-display: 'Nunito Sans Variable', sans-serif;
+  --color-primary: var(--brand-primary);
+  --color-secondary: var(--brand-secondary);
+  --color-background: var(--brand-canvas);
+  --color-foreground: #123d47;
+  --color-primary-foreground: #fff;
+  --color-muted: #edf6f5;
+  --color-muted-foreground: #50656a;
+  --color-border: #687a7d;
+  --color-line: #dae2e1;
+  --color-card: white;
+  --radius-panel: 1.25rem;
+  --shadow-panel: 0 3px 14px #092e3908;
+  --color-destructive: #ac1935;
+}
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 4px;
+}
+body {
+  @apply bg-background text-foreground;
+}
+:root {
+  --brand-primary: #11768f;
+  --brand-secondary: #f64460;
+  --brand-canvas: #f6f4f0;
+  color-scheme: light;
+}
+:root.dark {
+  color-scheme: dark;
+  --color-background: #10232a;
+  --color-card: #193239;
+  --color-foreground: #f3fafb;
+  --color-muted: #27474c;
+  --color-muted-foreground: #bfd3d6;
+  --color-primary: #80dbea;
+  --color-primary-foreground: #082a34;
+  --color-destructive: #ff9aa8;
+  --color-line: #36535a;
+  --color-border: #91a8ac;
+}
+.dark svg[aria-label='VetPulse'] {
+  background: var(--brand-canvas);
+  padding: 0.375rem;
+  border-radius: 0.5rem;
+}
+@layer base {
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-extrabold tracking-tight;
+  }
+  h2 {
+    @apply text-xl;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}

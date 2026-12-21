@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 290">
+<path fill="#d4e9e5" d="M58 248C-17 131 123 9 219 69C327 7 459 142 382 248Z"/>
+<g fill="#11768f"><path id="star" d="M49 93q2 15 13 16-11 2-13 16-2-14-13-16 11-1 13-16"/><use href="#star" x="323" y="-27"/><circle cx="398" cy="148" r="4"/><circle cx="84" cy="69" r="4"/></g>
+<path fill="#f64460" d="M253 65C186 34 240-2 253 29C278 2 308 46 253 65"/>
+<g stroke="#163e48" stroke-linecap="round" stroke-linejoin="round" stroke-width="5">
+<!-- Pup -->
+<path fill="#efb26f" d="M83 248q-1-77 72-76t80 76"/>
+<path fill="#11768f" d="M95 198q66 22 124-2l-2 21q-60 23-123 1Z"/>
+<circle fill="#ffcd63" cx="158" cy="228" r="12"/>
+<path fill="#ffc887" d="M78 133Q77 44 157 45Q237 45 239 139C259 236 49 233 78 133Z"/>
+<path fill="#b96945" d="M117 57C98 30 14 149 65 164Q85 169 94 122Q106 72 117 57ZM198 57C225 33 292 146 254 159Q229 171 220 119Q211 74 198 57Z"/>
+<path fill="#fff4df" stroke="none" d="M142 114Q159 69 174 114Q173 135 195 144C243 218 68 219 120 144Q142 136 142 114"/>
+<path fill="#f97678" d="M139 161v16c0 36 38 36 38 0v-16"/>
+<path fill="#fff4df" d="M124 156q9 24 34 3 20 21 34-3" />
+<path fill="#163e48" d="M143 140q15-8 30 0-13 24-30 0"/>
+<path d="M110 120q9-16 19 0m58 0q10-16 19 0" fill="none" stroke-width="7"/>
+<!-- Cat -->
+<path fill="#fff9ed" d="M241 248q1-58 67-59t65 59"/>
+<path fill="#fff9ed" d="M238 169Q227 89 240 91L282 116Q305 111 329 116L369 91Q382 87 374 164C396 249 215 248 238 169Z"/>
+<path fill="#80afaf" stroke="none" d="M242 157l-4-49q-1-21 12-7l31 18q-6 34-39 38M334 116l34-21q7-4 6 31l-2 29q-32-5-38-39"/>
+<path fill="#fdab9b" stroke="none" d="M247 113l17 12-16 12M364 112l-17 13 16 12"/>
+<path d="M295 118l2 12m11-14v17m12-15-2 11" stroke="#80afaf"/>
+<path d="M263 171q8-15 17 0m51 0q9-15 17 0" fill="none" stroke-width="6"/>
+<path d="M300 181h12l-6 6z" fill="#f64460"/>
+<path fill="none" d="M306 187q-6 13-15 4m15-4q6 13 15 4M251 186l-28-5m29 16-26 5m133-16 31-6m-31 16 29 6" stroke-width="4"/>
+<path stroke="#ff9989" stroke-width="9" d="M262 186h7m73 0h7M102 138h10m92 0h10"/>
+<path d="M36 249h370"/>
+<g id="paw"><path fill="#ffdbad" d="M76 248c0-39 57-37 57 0q0 15-28 15t-29-15Z"/><path stroke-width="4" d="M94 260v-10m18 11v-10"/></g>
+<use href="#paw" x="106"/>
+<g id="kitten"><path fill="#fff9ed" d="M246 248c1-29 45-30 45 0q0 13-23 13t-22-13Z"/><path stroke-width="3" d="M261 259v-8m13 8v-8"/></g>
+<use href="#kitten" x="77"/>
+</g></svg>

@@ -1,0 +1,21 @@
+{
+  "private": true,
+  "type": "module",
+  "name": "@vetpulse/ui",
+  "exports": {
+    "./components/*": "./src/components/*.tsx",
+    "./lib/*": "./src/lib/*.ts",
+    "./globals.css": "./src/globals.css"
+  },
+  "dependencies": {
+    "clsx": "2",
+    "tailwind-merge": "3",
+    "class-variance-authority": "0",
+    "react": "19",
+    "radix-ui": "1",
+    "lucide-react": "0",
+    "sonner": "2",
+    "react-dom": "19",
+    "@fontsource-variable/inter": "5"
+  }
+}
