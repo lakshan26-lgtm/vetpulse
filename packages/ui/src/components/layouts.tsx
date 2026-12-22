@@ -28,7 +28,7 @@ export function AuthenticationLayout({ children }: { children: ReactNode }) {
 }
 type ShellProps = {
   children: ReactNode
-  links: { label: string; href: string; icon: LucideIcon }[]
+  links: { label: string; href?: string; icon: LucideIcon }[]
   current: string
   user: string
   actions: Record<string, () => void>
@@ -46,18 +46,33 @@ export function PortalLayout({
   function navigation(small: boolean) {
     return (
       <nav aria-label="Sections" className="grid gap-1">
-        {links.map(({ label, href, icon: Icon }) => (
-          <a
-            key={href}
-            href={href}
-            aria-current={current === label ? 'location' : undefined}
-            onClick={() => setOpen(false)}
-            className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-muted-foreground hover:bg-muted aria-current:bg-muted aria-current:text-primary"
-          >
-            <Icon size={18} aria-hidden />
-            <span className={small ? 'sr-only' : ''}>{label}</span>
-          </a>
-        ))}
+        {links.map(({ label, href, icon: Icon }) =>
+          !href ? (
+            <button
+              key={label}
+              disabled
+              title={label + ' · Coming soon'}
+              className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-muted-foreground"
+            >
+              <Icon size={18} aria-hidden />
+              <span className={small ? 'sr-only' : ''}>{label}</span>
+              <span className={small ? 'sr-only' : 'ml-auto text-xs'}>
+                Soon
+              </span>
+            </button>
+          ) : (
+            <a
+              key={href}
+              href={href}
+              aria-current={current === label ? 'location' : undefined}
+              onClick={() => setOpen(false)}
+              className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-muted-foreground hover:bg-muted aria-current:bg-muted aria-current:text-primary"
+            >
+              <Icon size={18} aria-hidden />
+              <span className={small ? 'sr-only' : ''}>{label}</span>
+            </a>
+          ),
+        )}
       </nav>
     )
   }
@@ -128,7 +143,9 @@ export function PortalLayout({
                   className="px-2"
                 >
                   <UserRound size={18} />
-                  <span className="hidden sm:block">{user}</span>
+                  <span className="hidden max-w-40 truncate sm:block">
+                    {user}
+                  </span>
                   <ChevronDown size={14} />
                 </Button>
               </Menu.Trigger>

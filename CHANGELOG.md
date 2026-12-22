@@ -4,6 +4,28 @@
 
 ### Added
 
+- M15 adds hospital and platform analytics with role-scoped aggregates, vaccination compliance, currency-separated revenue, filterable charts, CSV and print-to-PDF.
+
+- M14 adds the shared hospital inbox, assignment and activity history, internal notes, personal unread counts, Realtime refresh, private files, signed inbound processing and consent-aware mock replies.
+
+- M13 adds configurable vaccination notification rules and templates, channel consent history, a durable retry queue, mock channel adapters, authenticated Cron dispatch, signed delivery handling, and notification views for Hospital Admin and Super Admin.
+
+- M12 adds the vaccine catalogue with veterinarian approval, scheduled doses, finalized administration records, immutable amendments, vaccination compliance and printable certificates. Integrated patient, appointment, clinical and dashboard views.
+
+- M11 adds the veterinarian clinical workspace, SOAP drafts, finalized records, versioned amendments, prescriptions, vitals, private clinical attachments and patient and appointment integration.
+
+- M10 adds appointment scheduling, day, week, month and list views, veterinarian availability, booking conflict protection, status history and appointment summaries on the dashboard and patient profile.
+
+- M09 adds hospital pet and owner management, transactional registration with multiple ownership links, duplicate review, consent, archival and private photos. Patient profiles include activity history. Dashboard totals, recent registrations and species counts now use active directory records. Vets and receptionists have read-only access.
+
+- M08 adds the hospital staff directory, role matrix, photo and contact details, email invitations for new and existing accounts, explicit acceptance, resend and cancellation. Added a staff Edge Function, protected directory reads, serialized updates, last-admin safeguards and role transition auditing.
+
+- M07 adds the hospital dashboard with private hospital logos, a personalized welcome, active veterinarian counts, limited administrator activity, access warnings and role-aware navigation. Future modules show unavailable states and disabled actions. Added SQL, validation and accessible browser tests.
+
+- M06 adds Super Admin plan and trial management, hospital billing and private evidence uploads, payment search, manual Edge Function review, price snapshots and serialized activation and renewal. Includes migrations, database types and security, browser and handler tests.
+
+- M04 Super Admin dashboard and searchable hospital directory with audited detail views. Added protected reporting RPCs, optional payment amounts and currencies, generated database types, SQL security checks and browser coverage.
+
 - M03 Supabase login, email recovery, invitation acceptance, hospital selection, session and access screens, protected role destinations, membership-based navigation and entitlement warnings. Added session-aware RLS, a trusted access RPC, invitation profile provisioning, generated types and access tests.
 
 - M02 local database foundation with nine RLS-protected tables, atomic hospital onboarding, tenant-bound billing, private payment evidence, audit triggers, local fixtures, SQL security tests and generated TypeScript types.

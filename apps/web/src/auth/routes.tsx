@@ -1,6 +1,18 @@
+import { Invitations } from '../staff/offers'
+import { Billing } from '../billing'
+import { lazy } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 import {
   Building2,
+  PawPrint,
+  Users,
+  ClipboardList,
+  Syringe,
+  MessagesSquare,
+  UserCog,
+  ChartColumn,
+  CreditCard,
+  Settings,
   CalendarDays,
   LayoutDashboard,
   ShieldAlert,
@@ -8,7 +20,6 @@ import {
 import {
   AuthenticationLayout,
   HospitalAdminLayout,
-  SuperAdminLayout,
   VeterinaryStaffLayout,
 } from '@vetpulse/ui/components/layouts'
 import { Button } from '@vetpulse/ui/components/button'
@@ -17,6 +28,17 @@ import { AuthProvider, useAuth } from './context'
 import { Credentials, SetPassword } from './forms'
 import { destinations, hasPermission, type Access } from './permissions'
 
+const Dashboard = lazy(() => import('../clinic/dashboard'))
+import { useLiveInbox } from '../inbox/data'
+const Reports = lazy(() => import('../reports'))
+const Inbox = lazy(() => import('../inbox'))
+const Notifications = lazy(() => import('../notifications'))
+const Vaccinations = lazy(() => import('../vaccinations'))
+const Medical = lazy(() => import('../medical'))
+const CalendarPage = lazy(() => import('../calendar'))
+const Patients = lazy(() => import('../patients'))
+const Staff = lazy(() => import('../staff/directory'))
+const Portal = lazy(() => import('../platform/portal'))
 function Exit({ label = 'Sign out' }: { label?: string }) {
   const auth = useAuth()
   const navigate = useNavigate()
@@ -144,9 +166,12 @@ function Workspace() {
     useAuth()
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const isPlatform = pathname === destinations.SUPER_ADMIN
-  if (isPlatform && !platform) return <Navigate to="/403" replace />
-  if (!isPlatform && !clinic)
+  const unread = useLiveInbox(
+    pathname.startsWith('/clinic/') ? clinic?.clinic_id : undefined,
+  )
+  if (pathname.startsWith('/platform/'))
+    return platform ? <Portal /> : <Navigate to="/403" replace />
+  if (!clinic)
     return (
       <Navigate to={hospitals.length ? '/select-hospital' : '/403'} replace />
     )
@@ -160,7 +185,7 @@ function Workspace() {
   if (clinic && hasPermission(clinic, 'dashboard'))
     links.push({
       href: destinations.VET,
-      label: 'Hospital dashboard',
+      label: 'Dashboard',
       icon: Building2,
     })
   if (clinic && hasPermission(clinic, 'appointments'))
@@ -169,11 +194,76 @@ function Workspace() {
       label: 'Appointments',
       icon: CalendarDays,
     })
-  const current = links.find((l) => l.href === pathname)
+  if (hasPermission(clinic, 'directory'))
+    links.push(
+      { label: 'Pets', icon: PawPrint, href: '/clinic/pets' },
+      { label: 'Pet Owners', icon: Users, href: '/clinic/owners' },
+    )
+  if (hasPermission(clinic, 'directory'))
+    links.push({
+      label:
+        'Messages' +
+        (unread.data?.length ? ' (' + unread.data.length + ')' : ''),
+      icon: MessagesSquare,
+      href: '/clinic/messages',
+    })
+  if (hasPermission(clinic, 'dashboard')) {
+    links.push({ label: 'Reports', icon: ChartColumn, href: '/clinic/reports' })
+    if (hasPermission(clinic, 'staff'))
+      links.push(
+        { label: 'Staff Management', icon: UserCog, href: '/clinic/staff' },
+        {
+          href: '/clinic/subscription',
+          label: 'Subscription',
+          icon: CreditCard,
+        },
+        { label: 'Settings', icon: Settings },
+      )
+  }
+  if (clinic.staff_role === 'VET')
+    links.push({
+      label: 'Medical Records',
+      icon: ClipboardList,
+      href: '/clinic/medical-records',
+    })
+  links.push({
+    label: 'Vaccinations',
+    icon: Syringe,
+    href: '/clinic/vaccinations',
+  })
+  if (hasPermission(clinic, 'staff'))
+    links.push({
+      label: 'Notifications',
+      icon: MessagesSquare,
+      href: '/clinic/notifications',
+    })
+  const notification =
+    pathname === '/clinic/notifications' ||
+    pathname === '/clinic/settings/notification-templates'
+  const section = pathname.split('/').slice(0, 3).join('/')
+  const kind =
+    section === '/clinic/pets'
+      ? 'pet'
+      : section === '/clinic/owners'
+        ? 'owner'
+        : null
+  const vaccineSettings = pathname === '/clinic/settings/vaccines'
+  const vaccination = section === '/clinic/vaccinations' || vaccineSettings
+  const medical = section === '/clinic/medical-records'
+  const current = links.find(
+    (l) =>
+      l.href ===
+      (notification
+        ? '/clinic/notifications'
+        : vaccination
+          ? '/clinic/vaccinations'
+          : kind || medical
+            ? section
+            : pathname),
+  )
   if (!current) return <Navigate to="/403" replace />
-  const Layout = isPlatform
-    ? SuperAdminLayout
-    : clinic?.staff_role === 'CLINIC_ADMIN'
+  const Layout =
+    clinic.staff_role === 'CLINIC_ADMIN'
       ? HospitalAdminLayout
       : VeterinaryStaffLayout
   const actions: Record<string, () => void> = {}
@@ -189,32 +279,78 @@ function Workspace() {
       links={links}
       actions={actions}
     >
-      <div className="grid gap-5">
+      <div className="grid grid-cols-1 gap-5">
         {logoutError && (
           <p role="alert">
             Unable to sign out. Check your connection and retry.
           </p>
         )}
-        {!isPlatform && clinic && (
+        {pathname === destinations.CLINIC_ADMIN ? (
+          <Dashboard key={clinic.clinic_id} clinic={clinic} />
+        ) : (
           <>
-            <p className="font-semibold">
-              {clinic.hospital} · {clinic.staff_role.replace('_', ' ')}
-            </p>
-            <Status clinic={clinic} />
+            {clinic && (
+              <>
+                <p className="font-semibold">
+                  {clinic.hospital} · {clinic.staff_role.replace('_', ' ')}
+                </p>
+                <Status clinic={clinic} />
+              </>
+            )}
+            <Card>
+              {pathname === '/clinic/reports' ? (
+                <Reports tenant={clinic.clinic_id} />
+              ) : pathname === '/clinic/messages' ? (
+                <Inbox key={clinic.clinic_id} clinic={clinic} />
+              ) : notification ? (
+                <Notifications key={clinic.clinic_id} clinic={clinic} />
+              ) : vaccination ? (
+                <Vaccinations
+                  key={clinic.clinic_id}
+                  clinic={clinic}
+                  settings={vaccineSettings}
+                />
+              ) : medical ? (
+                <Medical key={clinic.clinic_id} clinic={clinic} />
+              ) : pathname === destinations.RECEPTIONIST ? (
+                <CalendarPage key={clinic.clinic_id} clinic={clinic} />
+              ) : kind ? (
+                <Patients
+                  key={clinic.clinic_id + kind}
+                  tenant={clinic.clinic_id}
+                  kind={kind}
+                  write={hasPermission(clinic, 'manage-directory')}
+                />
+              ) : pathname === '/clinic/staff' ? (
+                <Staff
+                  key={clinic.clinic_id}
+                  tenant={clinic.clinic_id}
+                  readOnly={!hasPermission(clinic, 'manage-staff')}
+                />
+              ) : pathname === '/clinic/subscription' ? (
+                <Billing
+                  key={clinic.clinic_id}
+                  page="subscription"
+                  tenant={clinic.clinic_id}
+                />
+              ) : (
+                <>
+                  <h1 className="text-3xl">{current.label}</h1>
+                  <p className="mt-3 text-muted-foreground">
+                    You’re signed in. This workspace is ready for future
+                    modules.
+                  </p>
+                </>
+              )}
+            </Card>
           </>
         )}
-        <Card>
-          <h1 className="text-3xl">{current.label}</h1>
-          <p className="mt-3 text-muted-foreground">
-            You’re signed in. This workspace is ready for future modules.
-          </p>
-        </Card>
       </div>
     </Layout>
   )
 }
 function Gate() {
-  const { id, home, expired, loading, failed, retry, profile } = useAuth()
+  const { id, expired, loading, failed, retry, profile } = useAuth()
   const { pathname } = useLocation()
   if (loading)
     return (
@@ -233,7 +369,7 @@ function Gate() {
         <Exit />
       </AuthenticationLayout>
     )
-  if (pathname === '/login') return <Navigate to={home} replace />
+  if (pathname === '/login') return <Invitations />
   if (pathname === '/403') return <Denied />
   if (profile?.account_state !== 'enabled')
     return <Navigate to="/403" replace />
@@ -251,7 +387,18 @@ export default function AuthRoutes() {
           '/login',
           '/select-hospital',
           '/403',
-          destinations.SUPER_ADMIN,
+          '/platform/*',
+          '/clinic/subscription',
+          '/clinic/staff',
+          '/clinic/medical-records/:recordId?',
+          '/clinic/vaccinations/:recordId?',
+          '/clinic/settings/vaccines',
+          '/clinic/messages',
+          '/clinic/reports',
+          '/clinic/notifications',
+          '/clinic/settings/notification-templates',
+          '/clinic/pets/:recordId?',
+          '/clinic/owners/:recordId?',
           destinations.VET,
           destinations.RECEPTIONIST,
         ].map((path) => (

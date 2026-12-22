@@ -36,3 +36,39 @@ The suite covers foreign keys independently of RLS, table privileges, anonymous 
 ## M03 authentication verification
 
 Vitest checks role routing, selected membership and write permission decisions. Playwright uses an isolated development server with synthetic public settings and intercepted Auth and RPC responses. It checks registration links, recovery, denied access, logout, session expiry, tenant choice, owner restrictions and login accessibility. The SQL suite uses synthetic sessions inside its rollback transaction to check actual RLS, including revoked sessions, disabled profiles, bans and untrusted metadata. The browser fixtures do not replace a live email round trip. Follow the [M03 instructions](../README.md#m03-authentication) with local Mailpit for that check.
+
+## M06 verification
+
+Run the local seeded SQL suite to test payment intake across tenants and after expiry, immutable prices, evidence policies, forged and stale reviewers, missing files, rejection, duplicate decisions, calendar renewal, restored access and reviewer audit identity. Fixtures roll back. Vitest isolates the Edge handler and upload validation. Playwright exercises interrupted-access billing and the approval controls against intercepted APIs.
+
+Before release use separate live accounts against a full test stack. Confirm Storage rejects oversized files, disallowed MIME types and replacement uploads. Verify actual download bytes, denial to a different clinic, and a declined submission followed by a fresh approved one. Race two review requests for one ID and check that exactly one succeeds, one term activates and the actor is recorded.
+
+## M08 staff verification
+
+SQL tests cover scoped roster reads, service-only mutation, forged role denial, expired access, registered accounts, recipient verification, replay, duplicate membership, audit transitions, independent deactivation and last-admin protection. Vitest exercises handler identity and email routing. Playwright intercepts API calls to test invitation acceptance, directory controls, role editing, mobile reflow, unauthorized navigation and expired read-only access. Before release test concurrent demotions, actual template delivery, resend throttling and a full deployed Edge round trip using separate test identities.
+
+## M09 verification
+
+Run `pnpm db:test` against local fixtures. Confirm atomic rollback, duplicate warnings, consent withdrawal, primary owner reassignment, multiple links, archival, dashboard counts, cross-clinic denial, photo metadata policies and role restrictions. Run `pnpm test`, `pnpm build`, `pnpm lint` and `pnpm test:e2e`. Browser responses are intercepted. Before release use live Storage to upload synthetic image bytes, verify the linked photo with another authorized reader, and confirm denial to another clinic, oversized uploads and attempts to replace an object.
+
+## M10 scheduling verification
+
+Run the seeded database suite with `pnpm db:test`. Run `bash supabase/tests/concurrent-booking.sh` against the local CLI stack for a two-session booking race. It uses an isolated database with synthetic fixtures. Unit tests cover hospital-local dates, daylight saving display and day totals. Playwright covers controls, confirmed drag-and-drop, role-specific workflows and mobile accessibility with intercepted API responses.
+
+## M11 clinical verification
+
+The local database suite covers transactional snapshots, duplicate consultations, immutable originals, stale versions, author attribution, tenant and role boundaries, expired writes and private attachment metadata. Browser tests cover SOAP draft input and unauthorized navigation with intercepted API responses. Live file transfers and full-stack clinical browser verification remain release checks.
+
+## M12 verification
+
+Database checks cover approved intervals, timezone status, eligible cohorts, audited overrides, completed schedules, certificate snapshots, RLS, expiry restrictions and private document metadata. Browser tests cover record submission, receptionist schedule access and printable certificates with intercepted API responses. Live Storage transfers and cleanup of unattached documents remain release checks.
+
+## M13 notification verification
+
+Run the seeded database suite with `pnpm db:test`. The separate `bash supabase/tests/concurrent-notifications.sh` check uses isolated local data and simultaneous PostgreSQL sessions to verify worker claims. Vitest verifies mock acceptance, delivery, failure, signed callbacks and template validation. Playwright validates hospital history and preferences entry, mock queue actions and the platform aggregate view with intercepted API responses. An end-to-end Cron-to-Edge invocation with configured secrets remains a deployment smoke test.
+
+## M14 inbox verification
+
+Run `pnpm db:test` against the local seeded stack for membership, private Storage policies, sender matching, retries, deduplication and opt-out checks. Run `pnpm test` for signature, freshness, file validation and mock delivery. Run `pnpm test:e2e` for intercepted Supabase requests and WebSocket changes, keyboard search, private notes, axe checks and mobile overflow.
+
+Before rollout, run two authorized sessions and one unrelated clinic against a complete local stack. Post a signed synthetic event twice, verify one unread item per authorized user and no foreign update. Upload a synthetic attachment and invoke the M13 worker. Confirm the expected mock delivery event and denied foreign download. Keep payloads out of logs.
