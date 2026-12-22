@@ -24,3 +24,46 @@ export const passwordSchema = z
     message: 'Passwords must match.',
   })
 export * from './platform'
+export const fileSchema = z
+  .instanceof(File)
+  .refine(
+    (f) =>
+      f.size > 0 &&
+      f.size <= 10485760 &&
+      ['image/png', 'image/jpeg', 'application/pdf'].includes(f.type),
+  )
+export const clinicDashboardSchema = z.object({
+  vets: z.number().int().nonnegative(),
+  trial_days: z.number().int().nonnegative(),
+  patients: z.number().int().nonnegative().optional(),
+  owners: z.number().int().nonnegative().optional(),
+  recent_patients: z
+    .array(z.object({ id: z.uuid(), name: z.string(), species: z.string() }))
+    .optional(),
+  distribution: z
+    .array(
+      z.object({ species: z.string(), total: z.number().int().nonnegative() }),
+    )
+    .optional(),
+  has_logo: z.boolean(),
+  activity: z
+    .array(
+      z.object({
+        topic: z.enum([
+          'clinics',
+          'clinic_settings',
+          'subscriptions',
+          'payments',
+        ]),
+        action: z.enum(['INSERT', 'UPDATE', 'DELETE']),
+        at: z.string().datetime({ offset: true }),
+      }),
+    )
+    .nullable(),
+})
+export * from './staff'
+export * from './patients'
+export * from './medical'
+export * from './vaccinations'
+export * from './notifications'
+export const inboxText = (limit: number) => z.string().trim().min(1).max(limit)

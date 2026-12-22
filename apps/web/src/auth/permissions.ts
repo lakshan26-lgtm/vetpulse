@@ -36,14 +36,27 @@ export function resolveAccess(rows: Access[], selected: string | null) {
 }
 export function hasPermission(
   row: Access,
-  permission: 'dashboard' | 'appointments' | 'edit-settings',
+  permission:
+    | 'dashboard'
+    | 'appointments'
+    | 'edit-settings'
+    | 'staff'
+    | 'manage-staff'
+    | 'directory'
+    | 'manage-directory',
 ) {
   if (!isStaff(row)) return false
   switch (permission) {
     case 'dashboard':
       return row.staff_role === 'CLINIC_ADMIN' || row.staff_role === 'VET'
     case 'appointments':
-      return row.staff_role === 'RECEPTIONIST'
+      return true
+    case 'staff':
+      return row.staff_role === 'CLINIC_ADMIN'
+    case 'directory':
+      return true
+    case 'manage-directory':
+    case 'manage-staff':
     case 'edit-settings':
       return (
         row.staff_role === 'CLINIC_ADMIN' &&

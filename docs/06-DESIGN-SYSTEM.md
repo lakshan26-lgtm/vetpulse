@@ -53,4 +53,4 @@ After building, run `pnpm test:e2e`. The suite starts production preview on 4173
 
 ## M03 screens
 
-Login, password recovery, invitations, hospital selection and access notices use AuthenticationLayout with the VetPulse wordmark and theme control. Keep password feedback associated with the input. Sign-in errors avoid confirming whether an address is registered. The protected portal shells show current scope, status text and expiry time. User menus expose sign-out and, when applicable, hospital selection. Role-specific destinations are placeholders.
+Login, password recovery, invitations, hospital selection and access notices use AuthenticationLayout with the VetPulse wordmark and theme control. Keep password feedback associated with the input. Sign-in errors avoid confirming whether an address is registered. The protected portal shells show current scope, status text and expiry time. User menus expose sign-out and, when applicable, hospital selection. The clinic dashboard uses hospital branding, status and role-specific navigation. Appointments remains a placeholder. The Super Admin portal uses the responsive shell for reporting and hospital navigation.

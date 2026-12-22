@@ -5,6 +5,11 @@ function captureLink() {
   const { pathname, hash } = window.location
   const params = new URLSearchParams(hash.slice(1))
   const type = params.get('type')
+  // Existing accounts sign in normally even when Auth uses its default template.
+  if (type === 'magiclink') {
+    window.history.replaceState(null, '', '/login')
+    return
+  }
   const path =
     type === 'invite'
       ? '/accept-invitation'

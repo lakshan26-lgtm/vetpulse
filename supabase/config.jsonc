@@ -5,6 +5,7 @@
   // A string used to distinguish different Supabase projects on the same host. Defaults to the
   // working directory name when running `supabase init`.
   "project_id": "vetpulse",
+  "functions": { "notifications": { "verify_jwt": false } },
 
   "api": {
     "enabled": true,
@@ -287,6 +288,10 @@
       // },
 
       "template": {
+        "magic_link": {
+          "subject": "Your VetPulse hospital invitation",
+          "content_path": "./supabase/templates/staff.html",
+        },
         "invite": {
           "subject": "Join VetPulse",
           "content_path": "./supabase/templates/invite.html",

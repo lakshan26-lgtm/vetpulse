@@ -50,3 +50,16 @@ it('requires both entitlement and role for writes', () => {
     false,
   )
 })
+it('limits staff visibility to administrators and management to writable hospitals', () => {
+  expect(hasPermission(admin, 'manage-staff')).toBe(true)
+  expect(hasPermission({ ...admin, entitlement: 'read_only' }, 'staff')).toBe(
+    true,
+  )
+  expect(
+    hasPermission({ ...admin, entitlement: 'read_only' }, 'manage-staff'),
+  ).toBe(false)
+  for (const staff_role of ['VET', 'RECEPTIONIST', 'OWNER', 'SUPER_ADMIN']) {
+    expect(hasPermission({ ...admin, staff_role }, 'staff')).toBe(false)
+    expect(hasPermission({ ...admin, staff_role }, 'manage-staff')).toBe(false)
+  }
+})

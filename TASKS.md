@@ -8,13 +8,19 @@ The [roadmap](docs/10-DEVELOPMENT-ROADMAP.md) defines exit criteria. Checkmarks 
 - [x] Supabase foundation — SDK, local CLI configuration, public environment settings, type generation and initialization tests.
 - [x] M02 — Secure multi-tenant database foundation and SQL onboarding.
 - [x] M03 — Supabase Auth, hospital selection and role-based access.
+- [x] M04 — Super Admin reporting, hospital directory and details, protected navigation and future section placeholders.
 - [ ] Remaining roadmap M2 — Hospital onboarding UI, pending approval.
-- [ ] M3 — Trials, subscriptions and manual payment review.
-- [ ] M4 — Owners, pets and verified access.
-- [ ] M5 — Appointments.
-- [ ] M6 — Medical records and vaccinations.
-- [ ] M7 — Automated reminders.
-- [ ] M8 — Two-way messaging.
+- [x] M06 (roadmap M3) — Plan pricing, trial extensions, private evidence, manual review and transactional activation.
+- [x] M07 — Hospital dashboard, scoped veterinarian counts, private branding, activity summaries, subscription warnings and permission-aware navigation.
+- [x] M08 — Hospital staff directory, email invitations, verified acceptance, role changes, membership controls and audit history.
+- [x] M09 — Hospital pet and owner directories, patient profiles, photo uploads, consent, linked ownership and archives.
+- [ ] Remaining roadmap M4 — Verified owner account access reserved for Phase 2.
+- [x] M10 — Appointment scheduling, veterinarian availability, calendar views and status history.
+- [x] M11 — SOAP consultations, prescriptions, attachments and immutable clinical history.
+- [x] M12 — Vaccine catalogue, audited administrations, schedules, compliance and printable certificates.
+- [x] M13 — Consent-aware vaccination reminders, mock providers, notification queues and monitoring.
+- [x] M14 (roadmap M8) — Hospital inbox, signed incoming messages, mock dispatch and private attachments.
+- [x] M15 — Hospital and platform reporting, aggregate SQL contracts, filters, charts, CSV and print-to-PDF.
 - [ ] M9 — Release verification and recovery rehearsal.
 
 ## M0 evidence and limits
