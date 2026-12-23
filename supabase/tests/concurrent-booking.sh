@@ -38,3 +38,36 @@ wait "$pid"
 echo "$result"|grep 'violates exclusion constraint'
 test "$(echo 'select count(*) from public.appointments'|run_sql)" = 1
 echo 'PASS concurrent booking'
+
+# Reuse only this disposable clone and its synthetic sessions. Hold the first
+# approval open while a second reviewer request waits on the same payment.
+payment=$(run_sql <<'SQL'
+update public.subscription_plans set price=10,currency='EUR',instructions='test',available=true where term='monthly';
+set request.jwt.claims='{"sub":"00000000-0000-4000-8000-000000000002","session_id":"00000000-0000-4000-8000-000000000002"}';
+select public.start_payment('10000000-0000-4000-8000-000000000001',id,updated_at)
+ from public.subscription_plans where term='monthly';
+SQL
+)
+[[ $payment =~ ^[a-f0-9-]{36}$ ]]
+run_sql <<SQL
+insert into storage.objects(bucket_id,name,owner_id)
+ select 'payment-evidence',clinic_id::text||'/'||id::text,submitted_by::text
+ from public.payments where id='$payment';
+SQL
+approve(){
+run_sql <<SQL
+begin;
+set local role service_role;
+select public.review_payment('$payment','00000000-0000-4000-8000-000000000001',
+ '00000000-0000-4000-8000-000000000001',true,null);
+select pg_sleep($1);
+commit;
+SQL
+}
+approve 3 & reviewer=$!
+sleep 0.5
+if second=$(approve 0 2>&1); then echo 'Both approvals succeeded'; exit 1; fi
+wait "$reviewer"
+echo "$second" | grep -i 'insufficient_privilege\|insufficient privilege'
+test "$(echo "select count(*) from public.subscriptions where status='active'" | run_sql)" = 1
+echo 'PASS concurrent manual payment approval'

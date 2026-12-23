@@ -19,18 +19,19 @@
     "supabase": "supabase"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4",
+    "@electric-sql/pglite": "^0.6.4",
     "@eslint/js": "9",
-    "eslint": "9",
-    "typescript-eslint": "8",
-    "eslint-plugin-react-hooks": "7",
-    "prettier": "3",
-    "typescript": "5",
+    "@playwright/test": "1",
     "@types/node": "24",
     "@types/react": "19",
     "@types/react-dom": "19",
-    "@playwright/test": "1",
-    "vitest": "4",
-    "@axe-core/playwright": "4",
-    "supabase": "3.7.0"
+    "eslint": "9",
+    "eslint-plugin-react-hooks": "7",
+    "prettier": "3",
+    "supabase": "3.7.0",
+    "typescript": "5",
+    "typescript-eslint": "8",
+    "vitest": "4"
   }
 }

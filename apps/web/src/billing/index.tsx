@@ -200,6 +200,7 @@ function Upload({
     formState: { errors },
   } = useForm<{ proof: FileList }>()
   const [sent, setSent] = useState(false)
+  const [requestId] = useState(() => crypto.randomUUID())
   if (sent) return <p role="status">Evidence submitted for review.</p>
   return (
     <form
@@ -215,6 +216,7 @@ function Upload({
           if (plan) {
             const { data } = await getSupabase()
               .rpc('start_payment', {
+                request_id: requestId,
                 tenant,
                 option_id: plan.id,
                 quoted_at: plan.updated_at,
@@ -514,7 +516,7 @@ export function Billing({
                 <p>{p.features}</p>
                 <strong>Payment instructions</strong>
                 <p>{p.instructions}</p>
-                <Upload tenant={tenant} plan={p} />
+                <Upload key={p.updated_at} tenant={tenant} plan={p} />
               </Card>
             ))}
           </div>

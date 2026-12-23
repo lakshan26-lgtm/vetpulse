@@ -20,6 +20,15 @@ end $$;
 select pg_temp.check_ok((select count(*)=41 and bool_and(relrowsecurity) from pg_class
  where relnamespace='public'::regnamespace and relkind='r'),'forty-one tables protected');
 select pg_temp.check_ok((select not public from storage.buckets where id='payment-evidence'),'private bucket');
+select pg_temp.check_ok(not exists (
+ select from pg_class where relnamespace in ('public'::regnamespace,'vetpulse_private'::regnamespace)
+ and relkind in ('r','p') and not relrowsecurity
+),'all application tables have row security');
+select pg_temp.check_ok(not exists (
+ select from pg_class where relnamespace='vetpulse_private'::regnamespace and relkind in ('r','p','v')
+ and (has_table_privilege('authenticated',oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE')
+ or has_table_privilege('anon',oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE'))
+),'private application tables and views deny client access');
 
 -- Composite foreign key must reject even a trusted writer using a foreign subscription.
 do $$
@@ -567,7 +576,9 @@ insert into public.subscription_plans(name,term,price,currency,instructions,avai
 values ('A','monthly',10,'EUR','test',true),('B','yearly',100,'EUR','test',true);
 select pg_temp.as_user('00000000-0000-4000-8000-000000000005');
 select pg_temp.denied('select public.start_payment(''10000000-0000-4000-8000-000000000001'',id,updated_at) from public.subscription_plans','foreign intake');
-select public.start_payment('10000000-0000-4000-8000-000000000002',id,updated_at) as monthly from public.subscription_plans where name='A' \gset
+select gen_random_uuid() as intake \gset
+select public.start_payment(:'cedar',id,updated_at,:'intake') as monthly from public.subscription_plans where name='A' \gset
+select pg_temp.check_ok((select public.start_payment(:'cedar',id,updated_at,:'intake')=:'monthly' from public.subscription_plans where name='A'),'payment retry returns original payment');
 select pg_temp.check_ok((select count(*)=1 and bool_and(status='pending' and submitted_by=auth.uid()) from public.payments),'expired pending submission');
 insert into storage.objects(bucket_id,name,owner_id)
 select 'payment-evidence',clinic_id::text||'/'||id::text,auth.uid()::text from public.payments;

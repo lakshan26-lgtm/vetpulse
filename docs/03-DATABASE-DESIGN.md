@@ -1,5 +1,9 @@
 # 03 · Logical database design
 
+## M17 regression changes
+
+The three M17 migrations add RLS on trial_changes and staff_invites, index verified owner lookups and pending requests, and use live membership subqueries for the directory and appointment policies. The private payment_intakes table serializes retries by UUID and binds clinic, payment and submitter by composite foreign key. Existing intake logic runs behind the new public wrapper. The original three-argument invocation remains supported through a default UUID. No hosted migration was performed.
+
 Proposed PostgreSQL model for review. Names and fields illustrate relationships, not a migration. The M02 section below identifies the implemented subset.
 
 ## Entities
@@ -110,3 +114,9 @@ Migration `20261221002300_reports.sql` adds time-range indexes for appointments,
 | Communications | Notifications are grouped by creation date and channel. Delivered divided by delivered plus failed is the terminal delivery rate. Sent without confirmation is excluded. Mock results and provider-unassigned rows are labeled separately. Response time averages the first inbound to first subsequent accepted outbound composition time for threads first contacted in the period. This includes mock replies. Conversation status and personal unread counts are current snapshots. |
 | Staff | Activity counts tenant audit entries by staff actor and timestamp. Membership counts use the current roster. Audit activity measures recorded actions. |
 | Platform | Hospital registrations use creation date in UTC. Trial conversion is the share of hospitals with a trial starting in the period that have any verified payment by report time. Verified receipts sum on review date by recorded currency. Missing amount or currency is counted separately. Current recurring revenue counts verified paid terms covering report time at frozen monthly price or annual price divided by 12. ARR is 12 times unrounded MRR. Subsequent verified payments for a hospital are renewals, grouped by review month. Expired subscriptions count ended active-status terms, including superseded historical terms. |
+
+## M16 owner data
+
+Migration `20261223000100_owner_api.sql` adds seven private RLS tables. owner_grants ties an account to a specific directory link with proof, verifier and timestamp. Deleting the link cascades the grant. owner_scope excludes archived contacts. owner_settings and owner_devices belong to an identity across hospitals. owner_releases contains only approved text bound to a source revision. owner_requests retains the tenant, exact patient, contact, requester, vet, type and eventual booking. One pending request per patient and instant is allowed. owner_limits serializes per-account operations. owner_receipts stores the mutation fingerprint and public result for replay. Receipts persist until an operational retention policy is established. Never use this table as a public history feed.
+
+Approval calls book_appointment within the transaction. The shared term check uses notification_eligible for existing staff writes and new tenant writes. Personal account controls do not change tenant records. No historical clinical version is modified. The generated client declarations for new RPCs were maintained manually pending a full Supabase regeneration.

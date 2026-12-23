@@ -1,5 +1,9 @@
 # VetPulse
 
+**Phase 1 launch status — NO-GO.** M17 and M18 have open acceptance gates. No release has been published. See the [QA decision](docs/16-RELEASE-READINESS.md), [deployment plan](docs/09-DEPLOYMENT.md), [UAT register](docs/17-UAT-TEST-PLAN.md), [launch checklist](docs/18-PRODUCTION-LAUNCH-CHECKLIST.md), [operations](docs/19-OPERATIONS-RUNBOOK.md), [disaster recovery](docs/20-DISASTER-RECOVERY.md), [role guides](docs/21-USER-GUIDE.md), [Phase 2 proposal](docs/22-PHASE-2-ROADMAP.md) and [draft v1.0.0 notes](docs/23-RELEASE-NOTES-v1.0.0.md).
+
+Use a separate Supabase project per hosted environment. A build without public configuration is suitable only for UI tests. Run `node --test scripts/hosting-smoke.test.mjs` for the simulated deployment checks. The manual GitHub workflow builds environment-specific frontend assets and requires a reviewed main revision. It does not deploy database migrations or create accounts.
+
 Multi-tenant veterinary hospital management SaaS platform. M00 provides a branded welcome screen. Choose **Personalize** to try a temporary greeting. Refreshing clears it. No account, backend or environment variables are required.
 
 ## Local development

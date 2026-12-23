@@ -1,4 +1,5 @@
 import './auth/links'
+import './operations'
 import { ThemeProvider } from '@vetpulse/ui/components/theme'
 import { lazy, Suspense } from 'react'
 import { StrictMode } from 'react'

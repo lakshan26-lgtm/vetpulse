@@ -36,3 +36,7 @@ The CLI configuration is local to this repository. See [setup and type generatio
 The web auth provider subscribes to the Supabase SDK and uses TanStack Query to fetch `my_access()` for the current identity. The selected clinic is a per-tab preference bound to the user ID and checked against active memberships. Changing hospitals drops non-access query data. Signing out clears cached data and selection. A failure to verify access blocks protected pages.
 
 Email credentials are captured before router startup, removed from the address bar and held in memory. A separate nonpersistent SDK client verifies the one-time hash or establishes the Supabase callback session. It updates the password without reusing the main browser session. The recovery path requests global sign-out, and the invitation path closes the temporary session. The primary client disables automatic URL session detection.
+
+## M16 shared owner access
+
+The four web roles retain their Supabase sessions and existing RLS, RPC and Edge workflows. The future OWNER client uses the same Auth identities, directory, scheduler, records, notification queue and inbox. The api Edge Function authenticates and validates against packages/validation. PostgreSQL authorizes and projects approved fields. Both Edge and packages/api-client validate responses. packages/types derives public contracts independently of generated database rows. No separate database, mobile UI, offline engine or push provider is involved. See the [integration guide](11-MOBILE-API-GUIDE.md).

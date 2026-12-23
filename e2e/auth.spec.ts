@@ -367,6 +367,7 @@ test('expired hospital admin can submit yearly evidence in the selected clinic',
       expect(route.request().postDataJSON()).toEqual({
         tenant: 'a',
         option_id: 'year',
+        request_id: expect.stringMatching(/^[0-9a-f-]{36}$/),
         quoted_at: 'version',
       })
       return route.fulfill({ json: 'proof' })
@@ -1190,8 +1191,10 @@ test('vaccination certificate renders a printable PDF with history and batch', a
   await expect(
     popup.getByText(/Regulatory certification has not been verified/),
   ).toBeVisible()
-  const pdf = await popup.pdf()
-  expect(pdf.subarray(0, 5).toString()).toBe('%PDF-')
+  if (page.context().browser()?.browserType().name() === 'chromium') {
+    const pdf = await popup.pdf()
+    expect(pdf.subarray(0, 5).toString()).toBe('%PDF-')
+  }
 })
 
 test('hospital notification centre shows delivery history and queues a mock test', async ({
@@ -1484,7 +1487,8 @@ test('hospital reports filter, export and show accessible chart data', async ({
     print.getByRole('heading', { name: 'Patient analytics' }),
   ).toBeVisible()
   await expect(print.getByRole('row', { name: /Species Cat 2/ })).toBeVisible()
-  expect((await print.pdf()).subarray(0, 5).toString()).toBe('%PDF-')
+  if (page.context().browser()?.browserType().name() === 'chromium')
+    expect((await print.pdf()).subarray(0, 5).toString()).toBe('%PDF-')
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
     .analyze()

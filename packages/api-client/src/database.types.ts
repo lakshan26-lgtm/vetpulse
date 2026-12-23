@@ -2194,6 +2194,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      activate_owner: { Args: { account: string }; Returns: undefined }
       appointment_slots: {
         Args: {
           day_date: string
@@ -2368,11 +2369,33 @@ export type Database = {
         }
         Returns: string
       }
+      owner_api_v1: {
+        Args: {
+          actor: string
+          op: string
+          q: Json
+          request_key: string
+          session_ref: string
+          target: string
+        }
+        Returns: Json
+      }
       patient_history: {
         Args: { patient: string; tenant: string }
         Returns: {
           event: string
           occurred: string
+        }[]
+      }
+      pending_owner_requests: {
+        Args: { tenant: string }
+        Returns: {
+          id: string
+          pet_id: string
+          vet_id: string
+          type_id: string
+          starts_at: string
+          reason: string
         }[]
       }
       platform_dashboard: { Args: Record<PropertyKey, never>; Returns: Json }
@@ -2421,6 +2444,29 @@ export type Database = {
         }[]
       }
       reporting_context: { Args: { tenant: string }; Returns: Json }
+      release_owner_summary: {
+        Args: {
+          category: string
+          content: string | null
+          source: string
+          tenant: string
+          version_no: number
+        }
+        Returns: undefined
+      }
+      review_owner_request: {
+        Args: { approve: boolean; request: string; tenant: string }
+        Returns: string | null
+      }
+      verify_owner_link: {
+        Args: {
+          account: string
+          link: string
+          proof: string | null
+          tenant: string
+        }
+        Returns: undefined
+      }
       review_payment: {
         Args: {
           approve: boolean
@@ -2460,7 +2506,12 @@ export type Database = {
         Returns: string
       }
       start_payment: {
-        Args: { option_id: string; quoted_at: string; tenant: string }
+        Args: {
+          option_id: string
+          quoted_at: string
+          request_id?: string
+          tenant: string
+        }
         Returns: string
       }
       uploaded_payments: { Args: Record<PropertyKey, never>; Returns: string[] }

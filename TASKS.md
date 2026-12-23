@@ -14,14 +14,21 @@ The [roadmap](docs/10-DEVELOPMENT-ROADMAP.md) defines exit criteria. Checkmarks 
 - [x] M07 — Hospital dashboard, scoped veterinarian counts, private branding, activity summaries, subscription warnings and permission-aware navigation.
 - [x] M08 — Hospital staff directory, email invitations, verified acceptance, role changes, membership controls and audit history.
 - [x] M09 — Hospital pet and owner directories, patient profiles, photo uploads, consent, linked ownership and archives.
-- [ ] Remaining roadmap M4 — Verified owner account access reserved for Phase 2.
+- [ ] Remaining roadmap M4 — Owner mobile interface reserved for Phase 2. Verified API access is covered by M16.
 - [x] M10 — Appointment scheduling, veterinarian availability, calendar views and status history.
 - [x] M11 — SOAP consultations, prescriptions, attachments and immutable clinical history.
 - [x] M12 — Vaccine catalogue, audited administrations, schedules, compliance and printable certificates.
 - [x] M13 — Consent-aware vaccination reminders, mock providers, notification queues and monitoring.
 - [x] M14 (roadmap M8) — Hospital inbox, signed incoming messages, mock dispatch and private attachments.
 - [x] M15 — Hospital and platform reporting, aggregate SQL contracts, filters, charts, CSV and print-to-PDF.
+- [x] M16 — [Mobile-ready API](docs/11-MOBILE-API-GUIDE.md), verified OWNER grants, safe projections, appointment requests, device lifecycle, shared client and OpenAPI contracts.
+- [ ] M17 — [Comprehensive QA](docs/12-QA-TEST-REPORT.md). Local tests and fixes recorded. [NO-GO](docs/16-RELEASE-READINESS.md) pending full Supabase, concurrency, business workflow, accessibility and CI verification.
+- [ ] M18 — [Phase 1 launch preparation](docs/18-PRODUCTION-LAUNCH-CHECKLIST.md). Hosting gates, admin bootstrap, monitoring, recovery guidance and UAT register prepared. Blocked by M17, environment provisioning, staging verification, full recovery, reviewer controls and stakeholder sign-off. No launch.
 - [ ] M9 — Release verification and recovery rehearsal.
+
+## M16 evidence and limits
+
+Vitest covers the client, Edge handler and migrated PostgreSQL with simulated Auth and Storage. Playwright covers the existing web workflows. See the integration guide for deployment checks. Full Supabase container tests, live email, hosted migrations and Edge deployment remain outstanding. Mobile UI, offline synchronization and push delivery are outside M16.
 
 ## M0 evidence and limits
 

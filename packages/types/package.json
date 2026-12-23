@@ -3,5 +3,7 @@
   "type": "module",
   "name": "@vetpulse/types",
   "exports": "./src/index.ts",
-  "dependencies": {}
+  "dependencies": {
+    "@vetpulse/validation": "workspace:*"
+  }
 }

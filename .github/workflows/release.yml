@@ -1,0 +1,122 @@
+name: Controlled frontend delivery
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        type: choice
+        options: [staging, production]
+        required: true
+      operation:
+        type: choice
+        options: [preview, deploy, rollback, verify]
+        required: true
+      confirmation:
+        description: Enter the exact main commit SHA for the selected operation
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: frontend-${{ inputs.target }}
+  cancel-in-progress: false
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require reviewed main and reject production previews
+        env:
+          CONFIRMED: ${{ inputs.confirmation }}
+          TARGET: ${{ inputs.target }}
+          OPERATION: ${{ inputs.operation }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          test "$GITHUB_REF" = refs/heads/main
+          test "$CONFIRMED" = "$GITHUB_SHA"
+          if [ "$TARGET" = production ]; then
+            test "$OPERATION" != preview
+            gh api "repos/$GITHUB_REPOSITORY/environments/production" |
+              jq -e 'any(.protection_rules[]; .type=="required_reviewers" and .prevent_self_review and (.reviewers | length>0))' >/dev/null
+          fi
+  quality:
+    needs: preflight
+    if: inputs.operation == 'deploy' || inputs.operation == 'preview'
+    uses: ./.github/workflows/validate.yml
+  deliver:
+    needs: [preflight, quality]
+    if: >-
+      always() && !cancelled() && needs.preflight.result == 'success' &&
+      (needs.quality.result == 'success' || inputs.operation == 'rollback' || inputs.operation == 'verify')
+    environment: ${{ inputs.target }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TARGET: ${{ inputs.target }}
+      OPERATION: ${{ inputs.operation }}
+      DEV_REF: ${{ vars.DEV_REF }}
+      STAGING_REF: ${{ vars.STAGING_REF }}
+      PRODUCTION_REF: ${{ vars.PRODUCTION_REF }}
+      STAGING_PROJECT: ${{ vars.STAGING_PROJECT }}
+      PRODUCTION_PROJECT: ${{ vars.PRODUCTION_PROJECT }}
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      SITE_URL: ${{ vars.SITE_URL }}
+      EXPECTED_SITE_SHA: ${{ vars.EXPECTED_SITE_SHA }}
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+      - name: Verify project and release approval
+        env:
+          AUTHORIZED_SHA: ${{ vars.AUTHORIZED_SHA }}
+          STAGING_VERIFIED_SHA: ${{ vars.STAGING_VERIFIED_SHA }}
+          UAT_ACCEPTED_SHA: ${{ vars.UAT_ACCEPTED_SHA }}
+        run: |
+          set -eu
+          node --input-type=module -e "import {releaseTarget,siteOrigin} from './scripts/hosting.ts'; releaseTarget(process.env);siteOrigin(process.env.SITE_URL)"
+          test -n "$VERCEL_ORG_ID"
+          if [ "$OPERATION" = rollback ] || [ "$OPERATION" = verify ]; then [[ "$EXPECTED_SITE_SHA" =~ ^[a-f0-9]{40}$ ]]; fi
+          if [ "$OPERATION" != verify ]; then test "$AUTHORIZED_SHA" = "$GITHUB_SHA"; fi
+          if [ "$TARGET" = production ] && [ "$OPERATION" = deploy ]; then
+            test "$STAGING_VERIFIED_SHA" = "$GITHUB_SHA"
+            test "$UAT_ACCEPTED_SHA" = "$GITHUB_SHA"
+            grep -Fxq 'GO' release/launch-decision.txt
+          fi
+      - name: Build only public assets
+        if: inputs.operation == 'deploy' || inputs.operation == 'preview'
+        run: |
+          pnpm install --frozen-lockfile
+          if [ "$TARGET" = staging ]; then pnpm build:staging; else pnpm build; fi
+          node scripts/check-public-assets.mjs
+          node scripts/prepare-site.mjs
+      - name: Publish prepared static directory or restore authorized deployment
+        if: inputs.operation != 'verify'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          ROLLBACK_ID: ${{ vars.ROLLBACK_ID }}
+        run: |
+          set -eu
+          test -n "$VERCEL_TOKEN"
+          if [ "$OPERATION" = rollback ]; then
+            [[ "$ROLLBACK_ID" =~ ^dpl_[a-zA-Z0-9]+$ ]]
+            pnpm dlx vercel@69.8.0 rollback "$ROLLBACK_ID" --yes --timeout 5m --token "$VERCEL_TOKEN"
+          else
+            cd apps/web/dist
+            if [ "$OPERATION" = preview ]; then
+              pnpm dlx vercel@69.8.0 deploy . --yes --token "$VERCEL_TOKEN"
+            else
+              pnpm dlx vercel@69.8.0 deploy . --yes --prod --token "$VERCEL_TOKEN"
+            fi
+          fi
+      - name: Verify HTTPS, deep links, headers, JavaScript and owner denial
+        if: inputs.operation != 'preview'
+        env:
+          PROTECTION_BYPASS: ${{ secrets.PROTECTION_BYPASS }}
+        run: node scripts/smoke-site.mjs

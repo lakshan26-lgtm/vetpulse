@@ -10,9 +10,13 @@ export function validatePublicConfig(
     )
   if (!/^sb_publishable_[A-Za-z0-9_-]+$/.test(publishableKey))
     throw new Error('Expected a Supabase publishable key.')
-  const endpoint = URL.canParse(url) ? new URL(url) : null
+  let endpoint: URL
+  try {
+    endpoint = new URL(url)
+  } catch {
+    throw new Error('Expected a valid Supabase origin.')
+  }
   if (
-    !endpoint ||
     endpoint.origin !== url.replace(/\/$/, '') ||
     !['http:', 'https:'].includes(endpoint.protocol)
   )

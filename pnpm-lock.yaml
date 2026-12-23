@@ -11,6 +11,9 @@ importers:
       '@axe-core/playwright':
         specifier: '4'
         version: 4.14.1(playwright-core@1.66.1)
+      '@electric-sql/pglite':
+        specifier: ^0.6.4
+        version: 0.6.4
       '@eslint/js':
         specifier: '9'
         version: 9.39.5
@@ -105,8 +108,18 @@ importers:
       '@supabase/supabase-js':
         specifier: '2'
         version: 2.120.1
+      '@vetpulse/types':
+        specifier: workspace:*
+        version: link:../types
+      '@vetpulse/validation':
+        specifier: workspace:*
+        version: link:../validation
 
-  packages/types: {}
+  packages/types:
+    dependencies:
+      '@vetpulse/validation':
+        specifier: workspace:*
+        version: link:../validation
 
   packages/ui:
     dependencies:
@@ -234,6 +247,9 @@ packages:
   '@babel/types@7.29.20':
     resolution: {integrity: sha512-Ba/6lOf3owPUZdMZL2e28M8VRCJ9MTC8Kni0sIdTAneihvp+frPRIuVDBMktmpx2Wpk74ZH7OYQ+SZq+KN58Kg==}
     engines: {node: '>=6.9.0'}
+
+  '@electric-sql/pglite@0.6.4':
+    resolution: {integrity: sha512-iRuBmkwJ0/vjJ9YQDJC1kk5s1eZI+hiNE9bvLXF7FaO0nvLyYc31l4sek+oDmBkBYz8rJp/XK6gg3SnTdNs0vQ==}
 
   '@esbuild/aix-ppc64@0.28.2':
     resolution: {integrity: sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ==}
@@ -2707,6 +2723,8 @@ snapshots:
     dependencies:
       '@babel/helper-string-parser': 7.29.20
       '@babel/helper-validator-identifier': 7.29.20
+
+  '@electric-sql/pglite@0.6.4': {}
 
   '@esbuild/aix-ppc64@0.28.2':
     optional: true

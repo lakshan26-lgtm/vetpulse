@@ -1,5 +1,7 @@
 # 05 · Security and role-based access control
 
+See the [M17 security review](13-SECURITY-AUDIT.md) for the executed role matrix, private-table RLS requirements and remaining live service checks.
+
 ## Authority boundaries
 
 | Role | Confirmed scope | Pending decisions |
@@ -121,3 +123,9 @@ The approved matrix gives active CLINIC_ADMIN, RECEPTIONIST and VET members the 
 The browser uses RLS reads and authenticated actions. Only conversations are published to Realtime for inbox refresh. No message body enters the change feed for this feature. Uploads require a tenant path and uploader identity. Downloads require an attached object in an authorized thread. The worker checks file signatures before sending. Only OUTBOUND rows enter provider processing. Notes and activity never enter this path.
 
 The signed mock adapter is trusted to assert a verified owner UUID and destination clinic. The database additionally requires a matching current contact. Contact alone never identifies anyone. Unverified senders remain isolated for staff review and cannot receive replies. Live adapters must bind a verified provider account to its hospital and establish sender identity independently before asserting an owner. Never log payloads, signatures or destinations.
+
+## M16 verified OWNER
+
+Separate the platform activation decision from clinic proof review. A live confirmed invited identity requires SUPER_ADMIN activation and a CLINIC_ADMIN grant on each directory link. The API derives scope from current links on every call. Never trust client role, actor or tenant parameters. Auth verifies the token before the service-only RPC receives the validated subject and session. The database checks the session, account status, confirmation, role and grant. Direct anonymous and authenticated execution of owner_api_v1 is revoked. Limit validated owner requests to 60 per account per database minute. Apply upstream abuse controls for invalid credentials and malformed traffic.
+
+Release only explicit projections. No notes, drafts, internal activities, audit data, attachments, bucket names, object keys, provider secrets or push tokens are returned. Existing staff Storage policies stay intact. No owner file is approved for signing. Any future download must require fresh resource authorization and a short expiry. Audit triggers capture verification, release, account/device changes and scheduling decisions. An additional audit event identifies the sender of inbound owner messages. Trial expiry blocks tenant mutations while preserving reads, grant revocation and personal account controls. See [owner integration](11-MOBILE-API-GUIDE.md).

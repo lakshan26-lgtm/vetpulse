@@ -67,3 +67,4 @@ export * from './medical'
 export * from './vaccinations'
 export * from './notifications'
 export const inboxText = (limit: number) => z.string().trim().min(1).max(limit)
+export * from './owner'

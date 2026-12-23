@@ -4,6 +4,8 @@
   "name": "@vetpulse/api-client",
   "exports": "./src/index.ts",
   "dependencies": {
-    "@supabase/supabase-js": "2"
+    "@supabase/supabase-js": "2",
+    "@vetpulse/validation": "workspace:*",
+    "@vetpulse/types": "workspace:*"
   }
 }

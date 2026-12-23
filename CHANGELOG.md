@@ -4,6 +4,13 @@
 
 ### Added
 
+- M18 preparation only. Added protected frontend delivery and verification scripts, operator-only initial administrator provisioning, limited operational events, synthetic restore checks, role guides, UAT cases and [unpublished v1.0.0 notes](docs/23-RELEASE-NOTES-v1.0.0.md). Production remains blocked.
+
+- M17 in progress. Added cross-browser and owner HTTP tests, isolated SQL regression and recovery checks, synthetic performance measurements, credential checks and a combined CI gate. See [release blockers](docs/16-RELEASE-READINESS.md).
+- Added payment submission retry keys and default-deny row security for private staff invites and trial history. Optimized directory and calendar membership checks and deferred billing UI loading.
+
+- M16 adds the verified owner API, clinic-specific link approval, revision-bound clinical summaries, appointment requests with staff approval, owner messaging, device registration and push preferences. Includes typed shared client, OpenAPI 3.1 specification, integration guide and isolated PostgreSQL tests. Requires the owner API migration and api Edge Function before use.
+
 - M15 adds hospital and platform analytics with role-scoped aggregates, vaccination compliance, currency-separated revenue, filterable charts, CSV and print-to-PDF.
 
 - M14 adds the shared hospital inbox, assignment and activity history, internal notes, personal unread counts, Realtime refresh, private files, signed inbound processing and consent-aware mock replies.

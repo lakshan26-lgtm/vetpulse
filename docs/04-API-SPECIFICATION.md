@@ -59,7 +59,7 @@ Call through the authenticated Supabase client. Response contracts are in `packa
 
 - Authenticated RLS reads cover plans, clinics, subscriptions and payments. Super Admin may insert plans or update commercial fields. Term is immutable. Use the previous updated_at as an optimistic update filter.
 - `extend_trial(tenant, until_time)` accepts an absolute expiry later than both the current expiry and database time. Old and new values, actor and time are retained in vetpulse_private.trial_changes.
-- `start_payment(tenant, option_id, quoted_at)` requires the displayed plan updated_at. It snapshots name, interval, price and currency, creates a pending term and returns a payment UUID. Upload once through Storage under the existing private evidence path. `uploaded_payments()` returns visible IDs with evidence.
+- `start_payment(tenant, option_id, quoted_at, request_id)` requires the displayed plan updated_at. Send one UUID per submission and reuse it on retry. Matching retries by the same admin in the same clinic return the existing payment ID. A changed quote or option with that key is rejected. Legacy calls omitting the UUID receive a new key each time. Intake snapshots name, interval, price and currency, creates a pending term and returns a payment UUID. Upload once through Storage under the existing private evidence path. `uploaded_payments()` returns visible IDs with evidence.
 - POST `/functions/v1/review-payment` with the signed-in bearer token and JSON fields payment_id, approve and reason. Rejection requires a nonblank reason. Success returns `{"ok":true}`. Refresh before retrying any failed decision. Only the Edge backend can call the service-only review_payment transaction.
 
 ## M07 hospital summary
@@ -158,3 +158,42 @@ The M13 authenticated worker calls service-only inbox_claim and inbox_finish for
 Hospital Admins can read operational aggregates. Vets can read patient, vaccination and scoped appointment summaries, plus aggregates of their own clinical work. Communication and staff reports are Hospital Admin only. Receptionists, owners and unnamed roles have no report grant. Read-only hospitals retain existing access. The platform RPC exposes subscription and hospital measures across tenants. It contains no patient queries.
 
 CSV quotes every value and neutralizes spreadsheet formulas in text. Print and PDF use a printable HTML document and the browser's Save as PDF option. Both outputs use the authorized displayed report result, the selected filter metadata and the current upcoming schedule page when applicable.
+
+## M16 verified owner REST API
+
+These implemented routes supersede the earlier proposed owner examples. Use [OpenAPI 3.1](openapi.yaml) for exact strict request and response models, and the [integration guide](11-MOBILE-API-GUIDE.md) for account setup and deployment. The logical base is `/api/v1/owner`. Supabase serves it under `/functions/v1/api/v1/owner`. Incompatible changes require a new path version and client schema. Existing web RPC contracts remain available.
+
+| Method | Relative path | Required scope and result |
+| --- | --- | --- |
+| GET, PATCH | /profile | Active verified owner. Read or change account displayName with updatedAt. |
+| GET | /hospitals | Linked hospitals and time zones |
+| GET | /hospitals/{id}/booking-options | Linked hospital vet labels and appointment types |
+| GET | /pets | Verified patients with archive status |
+| GET | /pets/{id} | Verified patient name, species and archive status |
+| GET | /pets/{id}/vaccinations | Vet-approved current vaccination summaries |
+| GET | /pets/{id}/medical-records | Vet-approved finalized or amended summaries |
+| GET | /appointments | Verified patient and exact booking contact |
+| GET | /appointments/{id} | Same scope, status and times only |
+| POST | /appointment-requests | Active patient and hospital term. Supply petId, typeId, vetId, startsAt and reason. Returns pending request. |
+| GET | /notifications | Verified recipient and pet due dates |
+| GET | /conversations | Verified pet and contact in nonarchived in-app threads |
+| GET, POST | /conversations/{id}/messages | Owner-visible messages. Send body only to writable open or pending threads. |
+| GET, PATCH | /preferences | Account push opt-in and updatedAt |
+| POST | /devices | Register, refresh or deactivate own device |
+| DELETE | /devices/{id} | Remove own device with matching updatedAt |
+
+Require Auth bearer and publishable apikey. For each mutation use JSON up to 32 KiB and a UUID Idempotency-Key. Unknown fields are rejected. Collection GET supports clinicId, inclusive since, limit (1–100, default 25), sort (asc by default or desc) and opaque cursor. Order is updatedAt then UUID. Timestamps require an offset. POST returns 201, other successes 200. Responses include X-Request-Id and disable caching.
+
+Example GET /pets response
+
+```json
+{"requestId":"7671ed7a-9d22-42dd-8450-fe420c612c71","data":{"items":[],"nextCursor":null}}
+```
+
+Example PATCH /preferences body
+
+```json
+{"push":false,"updatedAt":"2026-12-23T10:45:32.256336Z"}
+```
+
+Errors use `{"requestId":"7671ed7a-9d22-42dd-8450-fe420c612c71","error":{"code":"not_found"}}`. Codes are 400 invalid_request, 401 unauthorized, 403 forbidden, 404 not_found (including hidden resources), 405 method_not_allowed, 409 conflict, 429 rate_limited, 500 internal and 503 unavailable. Infrastructure errors outside the function may have a different body.

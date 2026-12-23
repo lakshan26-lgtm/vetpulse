@@ -1,4 +1,5 @@
 import { hasLink, consumeLink } from './links'
+import { recordIncident } from '../operations'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useForm } from 'react-hook-form'
@@ -47,7 +48,10 @@ export function Credentials({ forgot = false }: { forgot?: boolean }) {
           email,
           password: password ?? '',
         })
-        if (error) throw error
+        if (error) {
+          recordIncident('login_failed')
+          throw error
+        }
       }
     } catch {
       setError('root', {

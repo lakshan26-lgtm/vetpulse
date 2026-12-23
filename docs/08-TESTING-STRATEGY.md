@@ -1,5 +1,9 @@
 # 08 · Testing strategy
 
+## M17 local and continuous verification
+
+See the [QA run ledger](12-QA-TEST-REPORT.md) and [release gates](16-RELEASE-READINESS.md). The isolated SQL harness runs the same assertions as the psql suite with simulated Auth and Storage. It cannot verify Supabase service behavior. Run `node scripts/qa-benchmark.mjs` for the synthetic dataset and restore rehearsal. Run `node scripts/check-public-assets.mjs` after building with Git on PATH or GIT_EXECUTABLE set to the Git binary. Windows and Linux checkouts preserve their native line endings during formatting.
+
 This plan describes the target workflows. See TASKS.md for completed checks. Trace cases to [P1–P9](01-PRODUCT-REQUIREMENTS.md) and [B1–B7](07-BUSINESS-RULES.md).
 
 ## Test layers

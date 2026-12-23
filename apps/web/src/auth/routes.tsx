@@ -1,5 +1,4 @@
 import { Invitations } from '../staff/offers'
-import { Billing } from '../billing'
 import { lazy } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 import {
@@ -29,6 +28,9 @@ import { Credentials, SetPassword } from './forms'
 import { destinations, hasPermission, type Access } from './permissions'
 
 const Dashboard = lazy(() => import('../clinic/dashboard'))
+const Billing = lazy(async () => ({
+  default: (await import('../billing')).Billing,
+}))
 import { useLiveInbox } from '../inbox/data'
 const Reports = lazy(() => import('../reports'))
 const Inbox = lazy(() => import('../inbox'))
