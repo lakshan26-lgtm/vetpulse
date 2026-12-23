@@ -11,6 +11,7 @@ import { Button } from '@vetpulse/ui/components/button'
 import { Input, Select } from '@vetpulse/ui/components/elements'
 import { Dialog, ConfirmDialog } from '@vetpulse/ui/components/overlays'
 import { labels, useStaffAction } from './actions'
+import { isDemo } from '../supabase'
 
 export function Editor({
   member,
@@ -46,7 +47,11 @@ export function Editor({
     },
   })
   const role = useWatch({ control, name: 'role' })
-  const title = member ? 'Edit staff' : 'Invite staff member'
+  const title = member
+    ? 'Edit staff'
+    : isDemo
+      ? 'Add user'
+      : 'Invite staff member'
   const submit = handleSubmit((fields) =>
     save.mutate(
       {
@@ -56,7 +61,14 @@ export function Editor({
       },
       {
         onSuccess: () => {
-          notify(member ? 'Staff details saved.' : 'Invitation sent.')
+          notify(
+            member
+              ? 'Staff details saved.'
+              : isDemo
+                ? 'Demo user added.'
+                : 'Invitation sent.',
+          )
+          if (!member) reset()
           setOpen(false)
         },
       },
@@ -76,9 +88,11 @@ export function Editor({
       }}
       title={title}
       description={
-        member
-          ? 'Changes apply only to this hospital. Sign-in email is managed by the account holder.'
-          : 'An email will ask this person to join your hospital.'
+        isDemo
+          ? 'Use fictional details only. Changes stay in this tab. No invitation or login is created.'
+          : member
+            ? 'Changes apply only to this hospital. Sign-in email is managed by the account holder.'
+            : 'An email will ask this person to join your hospital.'
       }
       trigger={<Button disabled={disabled}>{title}</Button>}
     >
@@ -102,7 +116,7 @@ export function Editor({
           label="Email address"
           required
           type="email"
-          readOnly={!!member}
+          readOnly={!!member && !isDemo}
           {...register('email')}
           error={errors.email?.message}
         />
@@ -131,32 +145,34 @@ export function Editor({
           {...register('registration')}
           error={errors.registration?.message}
         />
-        <Input
-          label="Profile photo · PNG or JPEG up to 250 KiB"
-          type="file"
-          accept="image/png,image/jpeg"
-          error={photoError}
-          disabled={loading}
-          onChange={(e) => {
-            const file = e.target.files?.[0]
-            setPhoto(undefined)
-            setPhotoError('')
-            if (!file) return
-            if (
-              !['image/png', 'image/jpeg'].includes(file.type) ||
-              !file.size ||
-              file.size > 256000
-            )
-              return setPhotoError('Choose a PNG or JPEG up to 250 KiB.')
-            const reader = new FileReader()
-            setLoading(true)
-            reader.onload = () => setPhoto(String(reader.result))
-            reader.onerror = () => setPhotoError('Cannot read photo.')
-            reader.onloadend = () => setLoading(false)
-            reader.readAsDataURL(file)
-          }}
-        />
-        {member && (
+        {!isDemo && (
+          <Input
+            label="Profile photo · PNG or JPEG up to 250 KiB"
+            type="file"
+            accept="image/png,image/jpeg"
+            error={photoError}
+            disabled={loading}
+            onChange={(e) => {
+              const file = e.target.files?.[0]
+              setPhoto(undefined)
+              setPhotoError('')
+              if (!file) return
+              if (
+                !['image/png', 'image/jpeg'].includes(file.type) ||
+                !file.size ||
+                file.size > 256000
+              )
+                return setPhotoError('Choose a PNG or JPEG up to 250 KiB.')
+              const reader = new FileReader()
+              setLoading(true)
+              reader.onload = () => setPhoto(String(reader.result))
+              reader.onerror = () => setPhotoError('Cannot read photo.')
+              reader.onloadend = () => setLoading(false)
+              reader.readAsDataURL(file)
+            }}
+          />
+        )}
+        {!isDemo && member && (
           <label>
             <input
               type="checkbox"
@@ -171,7 +187,11 @@ export function Editor({
         {member ? (
           <ConfirmDialog
             title="Save staff changes?"
-            description="Role changes affect this person’s hospital access immediately."
+            description={
+              isDemo
+                ? 'Update this sample user in this tab?'
+                : 'Role changes affect this person’s hospital access immediately.'
+            }
             trigger={
               <Button
                 type="button"
@@ -186,7 +206,7 @@ export function Editor({
           <Button
             disabled={disabled || loading || !!photoError || save.isPending}
           >
-            Send invitation
+            {isDemo ? 'Add user' : 'Send invitation'}
           </Button>
         )}
       </form>

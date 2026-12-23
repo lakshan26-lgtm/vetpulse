@@ -11,7 +11,7 @@ import {
   Pagination,
 } from '@vetpulse/ui/components/elements'
 import { Dialog, ConfirmDialog } from '@vetpulse/ui/components/overlays'
-import { getSupabase } from '../supabase'
+import { getSupabase, isDemo } from '../supabase'
 import { useAuth } from '../auth/context'
 import { labels, useStaffAction } from './actions'
 import { Editor } from './form'
@@ -169,6 +169,12 @@ export default function Directory({
       {readOnly && (
         <p>Staff changes are unavailable during read-only access.</p>
       )}
+      {isDemo && (
+        <p>
+          Use fictional details only. You can add and edit sample staff here.
+          The signed-in demo administrator is fixed.
+        </p>
+      )}
       <div role="status">{message}</div>
       {action.error && <p role="alert">{action.error.message}</p>}
       <div
@@ -242,7 +248,9 @@ export default function Directory({
               Actions: (m) => (
                 <div className="flex min-w-36 flex-wrap gap-2">
                   <Details m={m} tenant={tenant} />
-                  {m.status === 'Pending' ? (
+                  {isDemo && m.id === id ? (
+                    <span className="self-center text-sm">Your account</span>
+                  ) : m.status === 'Pending' ? (
                     <>
                       {control(m, 'resend', 'Resend invitation')}
                       {control(m, 'cancel', 'Cancel invitation')}

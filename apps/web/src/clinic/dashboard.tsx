@@ -22,7 +22,7 @@ import { Badge, Card, Skeleton } from '@vetpulse/ui/components/elements'
 import { Button } from '@vetpulse/ui/components/button'
 import { clinicDashboardSchema } from '@vetpulse/validation'
 import type { Access } from '../auth/permissions'
-import { getSupabase } from '../supabase'
+import { getSupabase, isDemo } from '../supabase'
 import pets from '../pets.svg'
 
 const metrics = [
@@ -147,42 +147,44 @@ export default function Dashboard({ clinic }: { clinic: Access }) {
           className="hidden w-44 self-end sm:block lg:w-52 -mb-6"
         />
       </Card>
-      <section
-        aria-label="Subscription status"
-        className="flex flex-wrap items-center gap-3 rounded-panel border border-line bg-muted p-4 text-sm"
-      >
-        <Badge>
-          {!active
-            ? 'Read-only'
-            : clinic.entitlement === 'trial'
-              ? 'Active trial'
-              : 'Active subscription'}
-        </Badge>
-        {summary && (
-          <span>
-            {summary.trial_days} trial{' '}
-            {summary.trial_days === 1 ? 'day' : 'days'} remaining
-          </span>
-        )}
-        {active ? (
-          <span>
-            Expires {new Date(clinic.expires_at).toLocaleString()}. Access may
-            become read-only.
-          </span>
-        ) : (
-          <span>
-            No active trial or subscription. Hospital changes are restricted.
-          </span>
-        )}
-        {admin && (
-          <Link
-            to="/clinic/subscription"
-            className="inline-flex min-h-11 items-center gap-2 font-bold text-primary underline"
-          >
-            Manage subscription <ArrowRight size={16} />
-          </Link>
-        )}
-      </section>
+      {!isDemo && (
+        <section
+          aria-label="Subscription status"
+          className="flex flex-wrap items-center gap-3 rounded-panel border border-line bg-muted p-4 text-sm"
+        >
+          <Badge>
+            {!active
+              ? 'Read-only'
+              : clinic.entitlement === 'trial'
+                ? 'Active trial'
+                : 'Active subscription'}
+          </Badge>
+          {summary && (
+            <span>
+              {summary.trial_days} trial{' '}
+              {summary.trial_days === 1 ? 'day' : 'days'} remaining
+            </span>
+          )}
+          {active ? (
+            <span>
+              Expires {new Date(clinic.expires_at).toLocaleString()}. Access may
+              become read-only.
+            </span>
+          ) : (
+            <span>
+              No active trial or subscription. Hospital changes are restricted.
+            </span>
+          )}
+          {admin && (
+            <Link
+              to="/clinic/subscription"
+              className="inline-flex min-h-11 items-center gap-2 font-bold text-primary underline"
+            >
+              Manage subscription <ArrowRight size={16} />
+            </Link>
+          )}
+        </section>
+      )}
       {query.isError && (
         <div role="alert">
           Hospital overview unavailable.{' '}
@@ -232,46 +234,50 @@ export default function Dashboard({ clinic }: { clinic: Access }) {
       <Card>
         <h2 className="text-xl">Quick actions</h2>
         <p className="my-3 text-sm text-muted-foreground">
-          Unavailable actions are disabled.
+          {isDemo
+            ? 'Add a sample staff member or edit existing users in Staff Management.'
+            : 'Unavailable actions are disabled.'}
         </p>
         <div className="flex flex-wrap gap-2">
-          {actions.map(([name, Icon]) =>
-            [
-              'Book appointment',
-              'Register pet',
-              'Register pet owner',
-              'Invite staff member',
-            ].includes(name) &&
-            admin &&
-            active ? (
-              <Link
-                key={name}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-bold text-primary-foreground"
-                to={
-                  name === 'Book appointment'
-                    ? '/clinic/appointments?book=1'
-                    : name === 'Register pet'
-                      ? '/clinic/pets?register=1'
-                      : name === 'Register pet owner'
-                        ? '/clinic/owners?register=1'
-                        : '/clinic/staff?invite'
-                }
-              >
-                <Icon size={16} />
-                {name}
-              </Link>
-            ) : (
-              <Button
-                disabled
-                variant="outline"
-                key={name}
-                className="gap-2 px-3"
-              >
-                <Icon size={16} />
-                {name}
-              </Button>
-            ),
-          )}
+          {actions
+            .filter(([name]) => !isDemo || name === 'Invite staff member')
+            .map(([name, Icon]) =>
+              [
+                'Book appointment',
+                'Register pet',
+                'Register pet owner',
+                'Invite staff member',
+              ].includes(name) &&
+              admin &&
+              active ? (
+                <Link
+                  key={name}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-bold text-primary-foreground"
+                  to={
+                    name === 'Book appointment'
+                      ? '/clinic/appointments?book=1'
+                      : name === 'Register pet'
+                        ? '/clinic/pets?register=1'
+                        : name === 'Register pet owner'
+                          ? '/clinic/owners?register=1'
+                          : '/clinic/staff?invite'
+                  }
+                >
+                  <Icon size={16} />
+                  {isDemo ? 'Add user' : name}
+                </Link>
+              ) : (
+                <Button
+                  disabled
+                  variant="outline"
+                  key={name}
+                  className="gap-2 px-3"
+                >
+                  <Icon size={16} />
+                  {name}
+                </Button>
+              ),
+            )}
         </div>
       </Card>
       <div className="grid gap-4 md:grid-cols-2">

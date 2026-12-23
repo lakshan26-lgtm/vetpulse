@@ -1,6 +1,105 @@
+import { directoryRows, staffSchema, type StaffRow } from '@vetpulse/validation'
+
 const clinic_id = 'demo'
-const user = { id: 'vet', email: 'demo@example.invalid', user_metadata: {} }
+const user = {
+  id: 'demo-admin',
+  email: 'demo@example.invalid',
+  user_metadata: {},
+}
 const created_at = '2026-01-15T09:00:00Z'
+const staffKey = 'vetpulse:demo:staff:v1'
+const initialStaff = directoryRows.parse([
+  {
+    id: user.id,
+    first: 'Casey',
+    last: 'Morgan',
+    email: user.email,
+    role: 'CLINIC_ADMIN',
+    status: 'Active',
+    invitation: 'Direct',
+    joined: created_at,
+  },
+  {
+    id: 'vet',
+    first: 'Asha',
+    last: 'Fernando',
+    email: 'asha@example.invalid',
+    role: 'VET',
+    status: 'Active',
+    invitation: 'Direct',
+    joined: created_at,
+  },
+  {
+    id: 'desk',
+    first: 'Sam',
+    last: 'Taylor',
+    email: 'sam@example.invalid',
+    role: 'RECEPTIONIST',
+    status: 'Active',
+    invitation: 'Direct',
+    joined: created_at,
+  },
+])
+function loadStaff(): StaffRow[] {
+  try {
+    return directoryRows.parse(
+      JSON.parse(sessionStorage.getItem(staffKey) ?? 'null'),
+    )
+  } catch {
+    return initialStaff
+  }
+}
+let staff = loadStaff()
+function changeStaff(operation: unknown, fields: unknown) {
+  const fail = (code = 'denied') => Response.json({ code }, { status: 400 })
+  if (!fields || typeof fields !== 'object') return fail()
+  const id = 'id' in fields ? fields.id : undefined
+  const current = staff.find((m) => m.id === id)
+  if (current?.id === user.id) return fail('last_admin')
+  let next: StaffRow[]
+  if (operation === 'activate' || operation === 'deactivate') {
+    if (!current) return fail()
+    next = staff.map((m) =>
+      m === current
+        ? { ...m, status: operation === 'activate' ? 'Active' : 'Inactive' }
+        : m,
+    )
+  } else {
+    const parsed = staffSchema.safeParse(fields)
+    if (!parsed.success) return fail()
+    const data = parsed.data
+    if (
+      staff.some(
+        (m) =>
+          m !== current && m.email.toLowerCase() === data.email.toLowerCase(),
+      )
+    )
+      return fail('duplicate')
+    if (operation === 'invite' && id === undefined) {
+      next = [
+        ...staff,
+        {
+          ...data,
+          id: crypto.randomUUID(),
+          joined: new Date().toISOString(),
+          status: 'Active',
+          invitation: 'Direct',
+        },
+      ]
+    } else if (operation === 'edit' && current) {
+      next = staff.map((m) => (m === current ? { ...m, ...data } : m))
+    } else return fail()
+  }
+  if (typeof sessionStorage !== 'undefined') {
+    try {
+      sessionStorage.setItem(staffKey, JSON.stringify(next))
+    } catch {
+      return fail()
+    }
+  }
+  staff = next
+  return Response.json({ code: 'ok' })
+}
 const base = { clinic_id, created_at, archived: false, photo: false }
 const pet_owners = (
   [
@@ -67,7 +166,6 @@ const tables = new Map<string, Record<string, unknown>[]>(
 const reads = new Map<string, unknown>(
   Object.entries({
     my_staff_invites: [],
-    calendar_vets: [{ id: user.id, name: 'Casey', available: true }],
     calendar_entries: [],
     vaccine_compliance: {
       eligible: 0,
@@ -87,21 +185,13 @@ const reads = new Map<string, unknown>(
         hospital: 'Willow Demo Hospital',
         account_state: 'enabled',
         display_name: 'Casey',
-        staff_role: 'VET',
-        entitlement: 'read_only',
+        staff_role: 'CLINIC_ADMIN',
+        entitlement: 'subscription',
         super_admin: false,
         owner_reserved: false,
-        expires_at: created_at,
+        expires_at: '2099-01-01T00:00:00Z',
       },
     ],
-    clinic_dashboard: {
-      has_logo: false,
-      patients: pets.length,
-      owners: pet_owners.length,
-      vets: 1,
-      trial_days: 0,
-      activity: [],
-    },
     patient_history: [{ event: 'INSERT', occurred: created_at }],
   }),
 )
@@ -129,6 +219,36 @@ export const demoFetch: typeof fetch = async (url, init) => {
     return deny()
   if (path === '/auth/v1/user') return Response.json(user)
   if (path === '/auth/v1/logout') return Response.json({})
+  if (
+    path === '/functions/v1/staff' ||
+    path === '/rest/v1/rpc/staff_directory' ||
+    path === '/rest/v1/rpc/staff_photo'
+  ) {
+    if (request.method !== 'POST') return deny()
+    const body = await request.json().catch(() => null)
+    if (body?.tenant !== clinic_id) return deny()
+    if (path === '/functions/v1/staff')
+      return changeStaff(body.operation, body.fields)
+    return Response.json(path.endsWith('staff_photo') ? null : staff)
+  }
+  const vets = staff.filter((m) => m.role === 'VET' && m.status === 'Active')
+  if (path === '/rest/v1/rpc/calendar_vets')
+    return Response.json(
+      vets.map((m) => ({
+        id: m.id,
+        name: m.first + ' ' + m.last,
+        available: true,
+      })),
+    )
+  if (path === '/rest/v1/rpc/clinic_dashboard')
+    return Response.json({
+      has_logo: false,
+      patients: pets.length,
+      owners: pet_owners.length,
+      vets: vets.length,
+      trial_days: 0,
+      activity: [],
+    })
   const rpc = path.slice('/rest/v1/rpc/'.length)
   if (path.startsWith('/rest/v1/rpc/') && reads.has(rpc))
     return Response.json(reads.get(rpc))

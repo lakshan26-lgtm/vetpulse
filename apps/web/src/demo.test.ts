@@ -4,6 +4,36 @@ import { demoFetch } from './demo'
 const base = 'https://demo.invalid'
 const headers = { authorization: 'Bearer demo-session' }
 
+it('limits staff changes to the demo hospital and protects the signed-in admin', async () => {
+  const staff = (operation: string, fields: object, tenant = 'demo') =>
+    demoFetch(base + '/functions/v1/staff', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ operation, tenant, fields }),
+    })
+  const fields = {
+    first: 'Mira',
+    last: 'Test',
+    email: 'mira@example.invalid',
+    role: 'VET',
+    telephone: '',
+    specialization: '',
+    registration: '',
+  }
+  expect((await staff('invite', fields, 'foreign')).status).toBe(403)
+  expect((await staff('invite', { ...fields, role: 'SUPER_ADMIN' })).ok).toBe(
+    false,
+  )
+  expect((await staff('deactivate', { id: 'demo-admin' })).ok).toBe(false)
+  expect((await staff('edit', { ...fields, id: 'demo-admin' })).ok).toBe(false)
+  expect((await staff('invite', fields)).ok).toBe(true)
+  expect(
+    await (
+      await staff('invite', { ...fields, email: 'MIRA@example.invalid' })
+    ).json(),
+  ).toEqual({ code: 'duplicate' })
+})
+
 it('denies external requests, unauthorized reads, writes and recovery email', async () => {
   for (const path of [
     '/rest/v1/pets',

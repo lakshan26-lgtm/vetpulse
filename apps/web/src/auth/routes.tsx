@@ -1,4 +1,5 @@
 import { Invitations } from '../staff/offers'
+import { isDemo } from '../supabase'
 import { lazy } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 import {
@@ -178,6 +179,9 @@ function Workspace() {
       <Navigate to={hospitals.length ? '/select-hospital' : '/403'} replace />
     )
   const links = []
+  const recordsClinic = isDemo
+    ? { ...clinic, entitlement: 'read_only' }
+    : clinic
   if (platform)
     links.push({
       href: destinations.SUPER_ADMIN,
@@ -211,16 +215,22 @@ function Workspace() {
     })
   if (hasPermission(clinic, 'dashboard')) {
     links.push({ label: 'Reports', icon: ChartColumn, href: '/clinic/reports' })
-    if (hasPermission(clinic, 'staff'))
-      links.push(
-        { label: 'Staff Management', icon: UserCog, href: '/clinic/staff' },
-        {
-          href: '/clinic/subscription',
-          label: 'Subscription',
-          icon: CreditCard,
-        },
-        { label: 'Settings', icon: Settings },
-      )
+    if (hasPermission(clinic, 'staff')) {
+      links.push({
+        label: 'Staff Management',
+        icon: UserCog,
+        href: '/clinic/staff',
+      })
+      if (!isDemo)
+        links.push(
+          {
+            href: '/clinic/subscription',
+            label: 'Subscription',
+            icon: CreditCard,
+          },
+          { label: 'Settings', icon: Settings },
+        )
+    }
   }
   if (clinic.staff_role === 'VET')
     links.push({
@@ -233,7 +243,7 @@ function Workspace() {
     icon: Syringe,
     href: '/clinic/vaccinations',
   })
-  if (hasPermission(clinic, 'staff'))
+  if (!isDemo && hasPermission(clinic, 'staff'))
     links.push({
       label: 'Notifications',
       icon: MessagesSquare,
@@ -296,32 +306,32 @@ function Workspace() {
                 <p className="font-semibold">
                   {clinic.hospital} · {clinic.staff_role.replace('_', ' ')}
                 </p>
-                <Status clinic={clinic} />
+                {!isDemo && <Status clinic={clinic} />}
               </>
             )}
             <Card>
               {pathname === '/clinic/reports' ? (
                 <Reports tenant={clinic.clinic_id} />
               ) : pathname === '/clinic/messages' ? (
-                <Inbox key={clinic.clinic_id} clinic={clinic} />
+                <Inbox key={clinic.clinic_id} clinic={recordsClinic} />
               ) : notification ? (
                 <Notifications key={clinic.clinic_id} clinic={clinic} />
               ) : vaccination ? (
                 <Vaccinations
                   key={clinic.clinic_id}
-                  clinic={clinic}
+                  clinic={recordsClinic}
                   settings={vaccineSettings}
                 />
               ) : medical ? (
                 <Medical key={clinic.clinic_id} clinic={clinic} />
               ) : pathname === destinations.RECEPTIONIST ? (
-                <CalendarPage key={clinic.clinic_id} clinic={clinic} />
+                <CalendarPage key={clinic.clinic_id} clinic={recordsClinic} />
               ) : kind ? (
                 <Patients
                   key={clinic.clinic_id + kind}
                   tenant={clinic.clinic_id}
                   kind={kind}
-                  write={hasPermission(clinic, 'manage-directory')}
+                  write={hasPermission(recordsClinic, 'manage-directory')}
                 />
               ) : pathname === '/clinic/staff' ? (
                 <Staff

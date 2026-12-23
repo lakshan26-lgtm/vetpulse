@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- In the isolated demo, open Staff Management as the sample hospital admin. Add, edit, deactivate and reactivate fictional users. Changes survive a refresh in the same tab. No emails, real accounts or production writes occur. Run `node scripts/demo-smoke.mjs` with `pnpm demo` running to verify the workflow.
+
 - The Vercel preview for `fix/vetpulse-release-verification` and `pnpm demo` use the same in-browser sample account and synthetic records. Open `/forgot-password`, return to sign-in and submit the prefilled form. No recovery email is sent. Production and other preview branches continue to require their own Supabase configuration.
 
 ### Fixed
