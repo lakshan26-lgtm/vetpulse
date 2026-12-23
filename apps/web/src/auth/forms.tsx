@@ -8,7 +8,7 @@ import { Button } from '@vetpulse/ui/components/button'
 import { Input } from '@vetpulse/ui/components/elements'
 import { AuthenticationLayout } from '@vetpulse/ui/components/layouts'
 import { emailSchema, loginSchema, passwordSchema } from '@vetpulse/validation'
-import { configured, getSupabase, createLinkClient } from '../supabase'
+import { configured, getSupabase, createLinkClient, isDemo } from '../supabase'
 
 const linkClass =
   'inline-block py-2 text-sm font-semibold text-primary underline underline-offset-4'
@@ -61,6 +61,19 @@ export function Credentials({ forgot = false }: { forgot?: boolean }) {
       })
     }
   })
+  if (isDemo && forgot)
+    return (
+      <AuthenticationLayout>
+        <h1 className="text-3xl">Demo sign-in</h1>
+        <p>
+          This demo does not send reset emails. Use the sample credentials on
+          the sign-in page.
+        </p>
+        <Link className={linkClass} to="/login">
+          Back to sign in
+        </Link>
+      </AuthenticationLayout>
+    )
   return (
     <AuthenticationLayout>
       <div>
@@ -68,9 +81,11 @@ export function Credentials({ forgot = false }: { forgot?: boolean }) {
           {forgot ? 'Forgot password?' : 'Welcome back'}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          {forgot
-            ? 'Enter your work email to request a reset link.'
-            : 'Sign in to your VetPulse workspace.'}
+          {isDemo
+            ? 'Use the sample account below. No personal information is needed.'
+            : forgot
+              ? 'Enter your work email to request a reset link.'
+              : 'Sign in to your VetPulse workspace.'}
         </p>
       </div>
       {sent ? (
@@ -81,6 +96,8 @@ export function Credentials({ forgot = false }: { forgot?: boolean }) {
         <form noValidate onSubmit={submit} className="grid gap-5">
           <Input
             label="Email address"
+            defaultValue={isDemo ? 'demo@example.invalid' : undefined}
+            readOnly={isDemo}
             autoComplete="email"
             type="email"
             placeholder="name@example.com"
@@ -90,6 +107,8 @@ export function Credentials({ forgot = false }: { forgot?: boolean }) {
           {!forgot && (
             <Input
               label="Password"
+              defaultValue={isDemo ? 'DemoOnly123!' : undefined}
+              readOnly={isDemo}
               autoComplete="current-password"
               type="password"
               {...register('password')}
@@ -110,9 +129,15 @@ export function Credentials({ forgot = false }: { forgot?: boolean }) {
           </Button>
         </form>
       )}
-      <Link className={linkClass} to={forgot ? '/login' : '/forgot-password'}>
-        {forgot ? 'Back to sign in' : 'Forgot password?'}
-      </Link>
+      {isDemo ? (
+        <p className="text-sm">
+          Demo password: <code>DemoOnly123!</code>
+        </p>
+      ) : (
+        <Link className={linkClass} to={forgot ? '/login' : '/forgot-password'}>
+          {forgot ? 'Back to sign in' : 'Forgot password?'}
+        </Link>
+      )}
     </AuthenticationLayout>
   )
 }

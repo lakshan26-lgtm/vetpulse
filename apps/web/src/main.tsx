@@ -16,6 +16,11 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={client}>
       <ThemeProvider>
+        {import.meta.env.VETPULSE_DEMO && (
+          <aside className="bg-primary p-2 text-center text-sm font-semibold text-white">
+            VetPulse demo · Synthetic data only · Read-only
+          </aside>
+        )}
         <BrowserRouter>
           <Routes>
             {Showcase && (

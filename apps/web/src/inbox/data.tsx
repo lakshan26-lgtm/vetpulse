@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { getSupabase } from '../supabase'
+import { getSupabase, isDemo } from '../supabase'
 import { useAuth } from '../auth/context'
 import { pages } from '../patients/data'
 import { refreshInbox } from './refresh'
@@ -48,7 +48,7 @@ export function useLiveInbox(tenant?: string) {
   const cache = useQueryClient()
   const { id } = useAuth()
   useEffect(() => {
-    if (!tenant || !id) return
+    if (isDemo || !tenant || !id) return
     const db = getSupabase()
     const refresh = () => void refreshInbox(cache, tenant, id)
     const channel = db

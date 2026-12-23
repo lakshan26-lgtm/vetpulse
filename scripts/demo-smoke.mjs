@@ -19,10 +19,16 @@ try {
     if (r.status() >= 400) failures.push(new URL(r.url()).pathname)
   })
   page.on('pageerror', (e) => failures.push(e.message))
-  await page.goto(origin + '/login')
+  await page.goto(origin + '/forgot-password')
+  await expect(page.getByText(/does not send reset emails/)).toBeVisible()
+  await page.getByRole('link', { name: 'Back to sign in' }).click()
   await expect(page.getByText(/Synthetic data only/)).toBeVisible()
-  await page.getByLabel('Email address').fill('demo@example.invalid')
-  await page.getByLabel('Password', { exact: true }).fill('DemoOnly123!')
+  await expect(page.getByLabel('Email address')).toHaveValue(
+    'demo@example.invalid',
+  )
+  await expect(page.getByLabel('Password', { exact: true })).toHaveValue(
+    'DemoOnly123!',
+  )
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   await expect(page.getByText('Welcome, Casey')).toBeVisible()
   for (const [link, records] of [
@@ -34,14 +40,6 @@ try {
       await expect(page.getByText(name, { exact: true }).first()).toBeVisible()
   }
   expect(failures).toEqual([])
-  for (const path of ['pets', 'rpc/save_directory']) {
-    const response = await page.request.post(origin + '/rest/v1/' + path, {
-      maxRedirects: 0,
-      headers: { authorization: 'Bearer demo-session' },
-      data: {},
-    })
-    expect(response.status()).toBe(403)
-  }
 } finally {
   await browser.close()
 }

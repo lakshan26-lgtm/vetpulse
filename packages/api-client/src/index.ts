@@ -9,12 +9,14 @@ export function createClientGetter(
   config: PublicConfig,
   allowLocal = false,
   temporary = false,
+  transport?: typeof fetch,
 ) {
   let client: VetPulseClient | undefined
   return (): VetPulseClient => {
     if (!client) {
       const { url, publishableKey } = validatePublicConfig(config, allowLocal)
       client = createClient<Database>(url, publishableKey, {
+        ...(transport ? { global: { fetch: transport } } : {}),
         auth: {
           detectSessionInUrl: false,
           ...(temporary

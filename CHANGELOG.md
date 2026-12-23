@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The Vercel preview for `fix/vetpulse-release-verification` and `pnpm demo` use the same in-browser sample account and synthetic records. Open `/forgot-password`, return to sign-in and submit the prefilled form. No recovery email is sent. Production and other preview branches continue to require their own Supabase configuration.
+
 ### Fixed
 
 - Restored the private payment evidence bucket fixture in the disposable concurrency database. Schema-only copies omit bucket rows. Verify with `bash supabase/tests/concurrent-booking.sh` on the local Supabase stack.
