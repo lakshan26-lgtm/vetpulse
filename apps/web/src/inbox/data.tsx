@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { getSupabase } from '../supabase'
 import { useAuth } from '../auth/context'
 import { pages } from '../patients/data'
+import { refreshInbox } from './refresh'
 
 export const files = () => getSupabase().storage.from('inbox-files')
 export const stamp = (value: string) =>
@@ -47,10 +48,9 @@ export function useLiveInbox(tenant?: string) {
   const cache = useQueryClient()
   const { id } = useAuth()
   useEffect(() => {
-    if (!tenant) return
+    if (!tenant || !id) return
     const db = getSupabase()
-    const refresh = () =>
-      void cache.invalidateQueries({ queryKey: ['inbox', tenant] })
+    const refresh = () => void refreshInbox(cache, tenant, id)
     const channel = db
       .channel('inbox-' + tenant + '-' + id)
       .on(

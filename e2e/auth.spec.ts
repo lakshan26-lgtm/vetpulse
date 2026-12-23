@@ -1027,10 +1027,16 @@ test('veterinarian enters SOAP fields and saves a draft', async ({ page }) => {
 test('reception cannot open the clinical workspace by URL', async ({
   page,
 }) => {
-  await api(page, () => [{ ...staff, staff_role: 'RECEPTIONIST' }])
+  const calls = await api(page, () => [
+    { ...staff, staff_role: 'RECEPTIONIST' },
+  ])
   await login(page)
+  await expect(page).toHaveURL(web + '/clinic/appointments')
   await page.goto(web + '/clinic/medical-records/new')
   await expect(page).toHaveURL(web + '/403')
+  expect(calls.some((path) => path.startsWith('/rest/v1/medical_record'))).toBe(
+    false,
+  )
 })
 
 async function vaccinationApi(page: Page, role: string) {

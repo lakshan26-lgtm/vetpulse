@@ -50,6 +50,8 @@ SQL
 )
 [[ $payment =~ ^[a-f0-9-]{36}$ ]]
 run_sql <<SQL
+-- The schema-only dump omits bucket rows created by the evidence migration.
+insert into storage.buckets(id,name,public) values ('payment-evidence','payment-evidence',false);
 insert into storage.objects(bucket_id,name,owner_id)
  select 'payment-evidence',clinic_id::text||'/'||id::text,submitted_by::text
  from public.payments where id='$payment';

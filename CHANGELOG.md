@@ -2,7 +2,16 @@
 
 ## Unreleased
 
+### Fixed
+
+- Restored the private payment evidence bucket fixture in the disposable concurrency database. Schema-only copies omit bucket rows. Verify with `bash supabase/tests/concurrent-booking.sh` on the local Supabase stack.
+
+- The inbox refreshes the current staff member's unread count when a Realtime event arrives during the first read. Run `pnpm exec vitest run apps/web/src/inbox/refresh.test.ts` to check the race and hospital and user isolation.
+- The receptionist access test waits for sign-in before opening the clinical workspace by URL. It checks both the forbidden redirect and the absence of medical record requests. These Playwright checks use synthetic data and do not verify live Supabase access controls.
+
 ### Added
+
+- Run `pnpm demo` and open http://127.0.0.1:5188/login for a read-only walkthrough of the dashboard, four pets and three owners. The banner contains synthetic credentials. This local server uses in-memory fixtures and has no production connection. Run `node scripts/demo-smoke.mjs` with Chrome while the server is running to verify access, records and denied writes.
 
 - M18 preparation only. Added protected frontend delivery and verification scripts, operator-only initial administrator provisioning, limited operational events, synthetic restore checks, role guides, UAT cases and [unpublished v1.0.0 notes](docs/23-RELEASE-NOTES-v1.0.0.md). Production remains blocked.
 
