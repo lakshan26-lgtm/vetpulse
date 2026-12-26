@@ -29,7 +29,11 @@ test('owner permissions and scheduling on migrated PostgreSQL', async () => {
       record = id()
     const login = (user: string) =>
       "select set_config('request.jwt.claims','" +
-      JSON.stringify({ sub: user, session_id: user, aal: user === admin ? 'aal2' : 'aal1' }) +
+      JSON.stringify({
+        sub: user,
+        session_id: user,
+        aal: user === admin ? 'aal2' : 'aal1',
+      }) +
       "',false);"
     await db.exec(`
 insert into auth.users(id,invited_at,email_confirmed_at) select unnest(array['${actor}','${admin}','${vet}','${other}']::uuid[]),now(),now();

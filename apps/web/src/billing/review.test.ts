@@ -17,7 +17,11 @@ const request = (body: object, aal = 'aal2') =>
 it('rejects password-only payment reviews before calling the service RPC', async () => {
   const fetch = vi.fn().mockResolvedValue(Response.json({ id: 'operator' }))
   vi.stubGlobal('fetch', fetch)
-  const response = await review(request({payment_id:'id',approve:true},'aal1'),url,'test')
+  const response = await review(
+    request({ payment_id: 'id', approve: true }, 'aal1'),
+    url,
+    'test',
+  )
   expect(response.status).toBe(403)
   expect(fetch).toHaveBeenCalledTimes(1)
 })
