@@ -4,6 +4,14 @@ Status **prepared locally**. No live monitoring service, notification destinatio
 
 ## First SUPER_ADMIN
 
+### One-time sole-owner exception
+
+For the first production grant only, the sole owner may explicitly approve their own named account in a private change record. This replaces the independent approver and ticket requirements in steps 1?6 for that grant. Keep the approval, operator identity and opaque reference together in the private record. Never publish account identifiers or credentials.
+
+Verify the owner-supplied UID against the confirmed invited email in the authorized production project, successful MFA challenge, recovery and account eligibility. Require empty grant and bootstrap logs and zero existing sessions for the account. Use the existing restricted bootstrap function through an authorized database connection. For an automated transaction, abort on any mismatch, including a missing or duplicate audit entry. Verify the committed grant and audit records, then require fresh sign-in and MFA. This exception expires on the first grant and cannot be used for recovery, replacement or additional admins.
+
+### Standard procedure
+
 Use separate authenticated humans for identity approval and execution. This is a one-time database-owner operation. The migration creates an empty restricted audit table and an invoker function. It does not create any users. Never provision a default account, copy the local seed or insert role claims into user metadata.
 
 1. Verify an empty platform grant list, no bootstrap record, correct project, migration head and approved ticket. Verify the named administrator out of band through the organization’s authorized contact. Record approval in an access-controlled ticket. Assign a dedicated email identity with no staff membership or owner role.
