@@ -1494,3 +1494,25 @@ test('hospital reports filter, export and show accessible chart data', async ({
     .analyze()
   expect(violations.map((v) => v.id)).toEqual([])
 })
+
+test('unassigned staff can reach two-step verification without receiving platform access', async ({
+  page,
+}) => {
+  await api(page, () => [{ ...staff, clinic_id: null, staff_role: null }])
+  await page.route('**/auth/v1/user', (r) =>
+    r.fulfill({
+      json: {
+        ...user,
+        factors: [{ id: 'factor', factor_type: 'totp', status: 'verified' }],
+      },
+    }),
+  )
+  await login(page)
+  await page.getByRole('button', { name: 'Two-step verification' }).click()
+  await page
+    .getByRole('button', { name: 'Continue with authenticator' })
+    .click()
+  await expect(page.getByLabel('Six-digit authenticator code')).toBeVisible()
+  await page.goto(web + '/platform/dashboard')
+  await expect(page).toHaveURL(web + '/403')
+})

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Platform access requires a verified second factor in the session and token. Use /authenticator to enroll or verify. Payment review also requires MFA. This update grants no roles.
+
 ### Added
 
 - M18 preparation only. Added protected frontend delivery and verification scripts, operator-only initial administrator provisioning, limited operational events, synthetic restore checks, role guides, UAT cases and [unpublished v1.0.0 notes](docs/23-RELEASE-NOTES-v1.0.0.md). Production remains blocked.
