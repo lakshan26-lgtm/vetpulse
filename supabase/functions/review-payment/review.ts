@@ -23,6 +23,7 @@ export async function review(request: Request, url: string, key: string) {
       atob(payload.replaceAll('-', '+').replaceAll('_', '/')),
     )
     if (!id || claims.sub !== id || !claims.session_id) return reply(401)
+    if (claims.aal !== 'aal2') return reply(403)
     const { payment_id, approve, reason } = await request.json()
     if (
       typeof payment_id !== 'string' ||

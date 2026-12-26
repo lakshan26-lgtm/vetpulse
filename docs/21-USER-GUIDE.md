@@ -16,7 +16,7 @@ Open **Sign in** at /login. For a new invitation use the emailed link to choose 
 
 ## Hospital onboarding
 
-There is no complete self-service onboarding wizard. An authorized operator first invites the named hospital administrator using the Auth admin workflow. The recipient verifies their identity, chooses a password and signs in. Verify the intended existing profile independently. An authorized SUPER_ADMIN uses the existing authenticated onboard_clinic RPC with hospital_name, first_admin profile UUID, starts_at and ends_at. Use explicit timezone offsets and an approved positive trial interval. Never use an unverified contact or a browser service key.
+In the unreleased onboarding workflow, an authorized operator first invites the named hospital administrator through Supabase Auth. The recipient confirms their email, chooses a password and signs in. Verify the intended person independently. A Super Admin completes two-step verification at `/authenticator`, opens **Hospitals → Add hospital**, and reviews the hospital name, administrator email and trial length before choosing **Create hospital**. The trial starts immediately. A retry in the same form with unchanged details reuses the request ID.
 
 Check the returned clinic ID, first membership and audit event before retrying a failed response. Confirm the first admin sees only the correct hospital after signing in again. Configure hours, time zone and staff before accepting appointments. This assisted workflow still requires staging verification.
 

@@ -11,6 +11,11 @@ export type Greeting = z.infer<typeof greetingSchema>
 export const emailSchema = z.object({
   email: z.string().trim().email('Enter a valid email address.'),
 })
+export const onboardingSchema = emailSchema.extend({
+  hospital: z.string().trim().min(1, 'Enter a hospital name.').max(150),
+  days: z.number().int().min(1).max(3650),
+})
+export type Onboarding = z.infer<typeof onboardingSchema>
 export const loginSchema = emailSchema.extend({
   password: z.string().min(1, 'Enter your password.'),
 })

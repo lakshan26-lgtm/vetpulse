@@ -9,7 +9,7 @@ The [roadmap](docs/10-DEVELOPMENT-ROADMAP.md) defines exit criteria. Checkmarks 
 - [x] M02 — Secure multi-tenant database foundation and SQL onboarding.
 - [x] M03 — Supabase Auth, hospital selection and role-based access.
 - [x] M04 — Super Admin reporting, hospital directory and details, protected navigation and future section placeholders.
-- [ ] Remaining roadmap M2 — Hospital onboarding UI, pending approval.
+- [ ] M05 — Hospital onboarding form and verified administrator assignment drafted. Pending migration testing, invitation delivery, access checks and staging acceptance.
 - [x] M06 (roadmap M3) — Plan pricing, trial extensions, private evidence, manual review and transactional activation.
 - [x] M07 — Hospital dashboard, scoped veterinarian counts, private branding, activity summaries, subscription warnings and permission-aware navigation.
 - [x] M08 — Hospital staff directory, email invitations, verified acceptance, role changes, membership controls and audit history.

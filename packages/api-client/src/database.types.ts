@@ -2409,6 +2409,15 @@ export type Database = {
         }
         Returns: Json
       }
+      platform_onboard: {
+        Args: {
+          admin_email: string
+          hospital_name: string
+          request_id: string
+          trial_days: number
+        }
+        Returns: string
+      }
       prepare_notification: {
         Args: { job: string; token: string }
         Returns: Json

@@ -47,10 +47,12 @@ select pg_temp.check_ok(not exists (
 ),'no accidental broad grants');
 insert into auth.sessions(id,user_id) select id,id from public.profiles
   where id between '00000000-0000-4000-8000-000000000001' and '00000000-0000-4000-8000-000000000007';
+update auth.sessions set aal='aal2' where user_id='00000000-0000-4000-8000-000000000001';
 create function pg_temp.as_user(subject uuid) returns void language plpgsql as $$
 begin
   perform set_config('request.jwt.claim.sub',subject::text,true);
   perform set_config('request.jwt.claims',jsonb_build_object('sub',subject,'session_id',subject,
+    'aal',case when subject='00000000-0000-4000-8000-000000000001' then 'aal2' else 'aal1' end,
     'user_metadata',jsonb_build_object('role','SUPER_ADMIN'))::text,true);
 end $$;
 set local role anon;
@@ -621,6 +623,7 @@ select 'payment-evidence',clinic_id::text||'/'||id::text,auth.uid()::text from p
 set local role service_role;
 select public.review_payment(:'yearly',:'reviewer',:'reviewer',true,null);
 set local role authenticated;
+select pg_temp.as_user('00000000-0000-4000-8000-000000000001');
 select pg_temp.check_ok((select a.ends_at=a.starts_at+interval '1 month' and b.starts_at=a.ends_at and b.ends_at=b.starts_at+interval '1 year'
  from public.subscriptions a,public.subscriptions b where a.plan_name='A' and b.plan_name='B' and b.status='active'),'calendar renewal');
 select pg_temp.as_user('00000000-0000-4000-8000-000000000001');
@@ -653,7 +656,18 @@ select pg_temp.denied('insert into public.audit_logs default values','audit forg
 select pg_temp.denied('insert into public.clinic_members(clinic_id,user_id,role) select id,auth.uid(),''CLINIC_ADMIN'' from public.clinics','platform self assignment to existing clinic');
 with changed as (update public.clinics set name='Renamed' where name='Willow Test Hospital' returning *)
 select pg_temp.check_ok((select count(*)=1 from changed),'platform tenant management');
-select public.onboard_clinic('Test onboard','00000000-0000-4000-8000-000000000003',now(),now()+interval '2 days');
+select pg_temp.denied('select public.onboard_clinic(''fake'',auth.uid(),now(),now()+interval ''1 day'')','legacy constructor unavailable');
+select set_config('request.jwt.claims',(auth.jwt()||'{"aal":"aal1"}'::jsonb)::text,true);
+select pg_temp.denied('select public.platform_dashboard()','password alone cannot access platform dashboard');
+select pg_temp.denied('select public.platform_onboard(''fake'',''fixture-3@example.invalid'',2,gen_random_uuid())','password alone cannot onboard');
+reset role;
+update auth.users set invited_at=now(),email_confirmed_at=now(),last_sign_in_at=now()
+ where id='00000000-0000-4000-8000-000000000003';
+set local role authenticated;
+select set_config('request.jwt.claims',(auth.jwt()||'{"aal":"aal2"}'::jsonb)::text,true);
+select public.platform_onboard('Test onboard','fixture-3@example.invalid',2,'90000000-0000-4000-8000-000000000001');
+select public.platform_onboard('Test onboard','fixture-3@example.invalid',2,'90000000-0000-4000-8000-000000000001');
+select pg_temp.check_ok((select count(*)=1 from public.clinics where name='Test onboard'),'onboarding retry returns one hospital');
 reset role;
 select pg_temp.check_ok(exists(select from public.clinic_members m join public.clinics c on c.id=m.clinic_id
  where c.name='Test onboard' and m.role='CLINIC_ADMIN' and m.user_id='00000000-0000-4000-8000-000000000003'),'first administrator');

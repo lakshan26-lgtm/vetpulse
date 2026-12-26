@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Drafted database enforcement of two-step verification for platform grants and a matching payment review check. Deploy the updated payment function and authenticator UI together with the platform MFA migration after verification. No live grant is issued by these changes.
+
+- Added a local authenticator enrollment and challenge screen at `/authenticator`. Verification alone grants no platform role.
+- Added **Hospitals → Add hospital** with administrator eligibility checks, trial length and duplicate request protection. Requires migration `20261224000100_verified_onboarding.sql`. These changes are untested and have not been released.
+
 - In the isolated demo, open Staff Management as the sample hospital admin. Add, edit, deactivate and reactivate fictional users. Changes survive a refresh in the same tab. No emails, real accounts or production writes occur. Run `node scripts/demo-smoke.mjs` with `pnpm demo` running to verify the workflow.
 
 - The Vercel preview for `fix/vetpulse-release-verification` and `pnpm demo` use the same in-browser sample account and synthetic records. Open `/forgot-password`, return to sign-in and submit the prefilled form. No recovery email is sent. Production and other preview branches continue to require their own Supabase configuration.

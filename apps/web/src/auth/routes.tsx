@@ -1,5 +1,6 @@
 import { Invitations } from '../staff/offers'
 import { isDemo } from '../supabase'
+import { Authenticator } from './authenticator'
 import { lazy } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 import {
@@ -91,6 +92,11 @@ function Denied() {
             onClick={() => navigate(home, { replace: true })}
           >
             My workspace
+          </Button>
+        )}
+        {id && !isDemo && (
+          <Button variant="outline" onClick={() => navigate('/authenticator')}>
+            Two-step verification
           </Button>
         )}
         <Exit label={id ? 'Sign out' : 'Sign in'} />
@@ -370,6 +376,8 @@ function Gate() {
         <p role="status">Checking your access…</p>
       </AuthenticationLayout>
     )
+  if (pathname === '/authenticator' && !isDemo)
+    return id && !expired ? <Authenticator key={id} /> : <Credentials />
   if (pathname === '/login' && (!id || expired)) return <Credentials />
   if (expired) return <Navigate to="/session-expired" replace />
   if (!id) return <Navigate to="/login" replace />
@@ -397,6 +405,7 @@ export default function AuthRoutes() {
         <Route path="/session-expired" element={<Expired />} />
         {[
           '/login',
+          '/authenticator',
           '/select-hospital',
           '/403',
           '/platform/*',

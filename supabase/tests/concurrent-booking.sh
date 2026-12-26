@@ -11,6 +11,7 @@ docker exec "$container" pg_dump -U postgres -d postgres --schema-only --no-owne
 cat supabase/local/seed.sql |run_sql
 run_sql <<'SQL'
 insert into auth.sessions(id,user_id) select id,id from public.profiles;
+update auth.sessions set aal='aal2' where user_id='00000000-0000-4000-8000-000000000001';
 insert into public.pet_owners(clinic_id,first_name,last_name) select id,'Test','Owner' from public.clinics where name like 'Willow%';
 begin;
 insert into public.pets(clinic_id,name,species,primary_owner_id)select clinic_id,'Test','Dog',id from public.pet_owners;

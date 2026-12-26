@@ -7,7 +7,7 @@ create schema auth;create schema storage;create schema extensions;
 create table auth.mfa_factors(user_id uuid,status text,factor_type text);
 create publication supabase_realtime;
 create table auth.users(id uuid primary key,raw_user_meta_data jsonb,email text,invited_at timestamptz,email_confirmed_at timestamptz,deleted_at timestamptz,banned_until timestamptz,is_sso_user boolean default false);
-create table auth.sessions(id uuid primary key,user_id uuid,not_after timestamptz);
+create table auth.sessions(id uuid primary key,user_id uuid,not_after timestamptz,aal text);
 alter table auth.users add column last_sign_in_at timestamptz;
 create function auth.jwt() returns jsonb language sql stable as $$select current_setting('request.jwt.claims',true)::jsonb$$;
 create function auth.uid() returns uuid language sql stable as $$select (auth.jwt()->>'sub')::uuid$$;

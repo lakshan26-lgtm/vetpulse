@@ -3,17 +3,24 @@ import { review } from '../../../../supabase/functions/review-payment/review'
 import { fileSchema } from '@vetpulse/validation'
 afterEach(() => vi.unstubAllGlobals())
 const url = 'https://example.invalid'
-const request = (body: object) =>
+const request = (body: object, aal = 'aal2') =>
   new Request(url, {
     method: 'POST',
     headers: {
       Authorization:
         'Bearer x.' +
-        btoa(JSON.stringify({ sub: 'operator', session_id: 'session' })) +
+        btoa(JSON.stringify({ sub: 'operator', session_id: 'session', aal })) +
         '.x',
     },
     body: JSON.stringify(body),
   })
+it('rejects password-only payment reviews before calling the service RPC', async () => {
+  const fetch = vi.fn().mockResolvedValue(Response.json({ id: 'operator' }))
+  vi.stubGlobal('fetch', fetch)
+  const response = await review(request({payment_id:'id',approve:true},'aal1'),url,'test')
+  expect(response.status).toBe(403)
+  expect(fetch).toHaveBeenCalledTimes(1)
+})
 it('requires validated identity before dispatch', async () => {
   const fetch = vi.fn().mockResolvedValue(new Response(null, { status: 401 }))
   vi.stubGlobal('fetch', fetch)
