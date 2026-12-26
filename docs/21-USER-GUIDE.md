@@ -16,7 +16,7 @@ Open **Sign in** at /login. For a new invitation use the emailed link to choose 
 
 ## Hospital onboarding
 
-There is no complete self-service onboarding wizard. An authorized operator first invites the named hospital administrator using the Auth admin workflow. The recipient verifies their identity, chooses a password and signs in. Verify the intended existing profile independently. An authorized SUPER_ADMIN uses the existing authenticated onboard_clinic RPC with hospital_name, first_admin profile UUID, starts_at and ends_at. Use explicit timezone offsets and an approved positive trial interval. Never use an unverified contact or a browser service key.
+Sign in as Super Admin and verify your authenticator. Open Hospitals and select Invite administrator. Send the invitation to a dedicated hospital administrator. After they accept the email, set a password and sign in, confirm their identity. They may see access denied until assignment. Select Add hospital, enter the hospital name, the same email and a trial length of 1 to 3650 days. Select Review hospital, verify the details and select Create hospital. The trial starts immediately. The administrator should sign in again and use Staff Management to invite colleagues. If delivery is rate limited, wait before retrying.
 
 Check the returned clinic ID, first membership and audit event before retrying a failed response. Confirm the first admin sees only the correct hospital after signing in again. Configure hours, time zone and staff before accepting appointments. This assisted workflow still requires staging verification.
 

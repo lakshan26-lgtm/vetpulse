@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Super Admins can invite an administrator and create a hospital with a verified user and a custom trial. Inbox refresh now handles messages arriving during the first read.
+
 - Password recovery now prompts enrolled users for an authenticator code before saving. An incorrect code can be retried without reusing the recovery link.
 
 - Platform access requires a verified second factor in the session and token. Use /authenticator to enroll or verify. Payment review also requires MFA. This update grants no roles.

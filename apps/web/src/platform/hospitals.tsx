@@ -13,6 +13,7 @@ import { Button } from '@vetpulse/ui/components/button'
 import { detailSchema, directorySchema } from '@vetpulse/validation'
 import { getSupabase } from '../supabase'
 import { useAuth } from '../auth/context'
+import { InviteAdministrator, OnboardHospital } from './onboard'
 import {
   Report,
   reportData,
@@ -55,7 +56,13 @@ export function Hospitals() {
   })
   return (
     <>
-      <h1 className="text-3xl sm:text-4xl">Hospitals</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl sm:text-4xl">Hospitals</h1>
+        <div className="flex flex-wrap gap-2">
+          <InviteAdministrator />
+          <OnboardHospital />
+        </div>
+      </div>
       <Card className="min-w-0 space-y-6">
         <div className="grid gap-4 md:grid-cols-[2fr_1fr_1fr]">
           <Input

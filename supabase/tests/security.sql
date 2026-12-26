@@ -537,6 +537,7 @@ select pg_temp.denied('update public.clinic_members set role=''VET''','membershi
 select pg_temp.denied('insert into public.platform_admins(user_id) values(auth.uid())','self promotion');
 select pg_temp.denied('update public.clinics set trial_end=now()+interval ''1 year''','trial extension');
 select pg_temp.denied('update public.subscriptions set status=''active''','self activation');
+select pg_temp.denied('select public.request_administrator_invite(''test@example.invalid'')','clinic cannot invite platform administrator');
 select pg_temp.denied('select public.onboard_clinic(''fake'',auth.uid(),now(),now()+interval ''1 day'')','non-platform onboarding');
 select pg_temp.denied('update public.clinic_settings set display_name=''foreign'' where clinic_id=''10000000-0000-4000-8000-000000000002''','cross-clinic update');
 with changed as (update public.clinic_settings set display_name='updated' returning *)
@@ -656,8 +657,10 @@ select pg_temp.denied('insert into public.audit_logs default values','audit forg
 select pg_temp.denied('insert into public.clinic_members(clinic_id,user_id,role) select id,auth.uid(),''CLINIC_ADMIN'' from public.clinics','platform self assignment to existing clinic');
 with changed as (update public.clinics set name='Renamed' where name='Willow Test Hospital' returning *)
 select pg_temp.check_ok((select count(*)=1 from changed),'platform tenant management');
+select pg_temp.denied('select public.onboard_clinic(''fake'',auth.uid(),now(),now()+interval ''1 day'')','legacy constructor unavailable');
 select set_config('request.jwt.claims',(auth.jwt()||'{"aal":"aal1"}'::jsonb)::text,true);
 select pg_temp.denied('select public.platform_dashboard()','password alone cannot access platform dashboard');
+select pg_temp.denied('select public.request_administrator_invite(''test@example.invalid'')','password alone cannot invite administrator');
 select pg_temp.check_ok(not vetpulse_private.is_super(),'password-only token denied');
 reset role;
 update auth.sessions set aal='aal1' where user_id=auth.uid();
@@ -667,7 +670,21 @@ select pg_temp.check_ok(not vetpulse_private.is_super(),'downgraded session deni
 reset role;
 update auth.sessions set aal='aal2' where user_id=auth.uid();
 set local role authenticated;
-select public.onboard_clinic('Test onboard','00000000-0000-4000-8000-000000000003',now(),now()+interval '2 days');
+select pg_temp.as_user('00000000-0000-4000-8000-000000000001');
+select set_config('request.jwt.claims',(auth.jwt()||'{"aal":"aal1"}'::jsonb)::text,true);
+select pg_temp.denied('select public.platform_onboard(''fake'',''fixture-3@example.invalid'',2,gen_random_uuid())','password alone cannot onboard');
+reset role;
+update auth.users set invited_at=now(),email_confirmed_at=now(),last_sign_in_at=now()
+ where id='00000000-0000-4000-8000-000000000003';
+set local role authenticated;
+select set_config('request.jwt.claims',(auth.jwt()||'{"aal":"aal2"}'::jsonb)::text,true);
+select pg_temp.check_ok(public.request_administrator_invite(' Test@example.invalid ')='test@example.invalid','verified invite normalized');
+reset role;
+select pg_temp.check_ok(exists(select from public.audit_logs where target_table='administrator_invite_requests' and actor_id=auth.uid()),'administrator invite audited');
+set local role authenticated;
+select public.platform_onboard('Test onboard','fixture-3@example.invalid',2,'90000000-0000-4000-8000-000000000001');
+select public.platform_onboard('Test onboard','fixture-3@example.invalid',2,'90000000-0000-4000-8000-000000000001');
+select pg_temp.check_ok((select count(*)=1 from public.clinics where name='Test onboard'),'onboarding retry returns one hospital');
 reset role;
 select pg_temp.check_ok(exists(select from public.clinic_members m join public.clinics c on c.id=m.clinic_id
  where c.name='Test onboard' and m.role='CLINIC_ADMIN' and m.user_id='00000000-0000-4000-8000-000000000003'),'first administrator');

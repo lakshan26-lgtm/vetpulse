@@ -1565,3 +1565,53 @@ test('MFA recovery requires a verified code before changing the password', async
   await expect(page.getByText(/password is set/)).toBeVisible()
   expect(writes).toBe(1)
 })
+
+test('invite first administrator then review and create a hospital', async ({
+  page,
+}) => {
+  await api(page, () => [platformAdmin])
+  await page.route('**/rpc/platform_dashboard', (r) =>
+    r.fulfill({ json: metrics }),
+  )
+  await page.route('**/rpc/platform_hospitals', (r) =>
+    r.fulfill({ json: { total: 0, items: [] } }),
+  )
+  await page.route('**/functions/v1/staff', (r) =>
+    r.fulfill({ json: { code: 'ok' } }),
+  )
+  await page.route('**/rpc/platform_onboard', (r) =>
+    r.fulfill({ json: hospital.id }),
+  )
+  await page.route('**/rpc/platform_hospital', (r) =>
+    r.fulfill({
+      json: { ...hospital, admins: ['Alex Example'], subscriptions: [] },
+    }),
+  )
+  await login(page)
+  await page.getByRole('link', { name: 'Hospitals', exact: true }).click()
+  const button = (name: string) =>
+    page.getByRole('button', { name, exact: true })
+  await button('Invite administrator').click()
+  await page.getByLabel('Administrator email').fill(user.email)
+  const invite = page.waitForRequest('**/functions/v1/staff')
+  await button('Send invitation').click()
+  expect((await invite).postDataJSON()).toEqual({
+    operation: 'invite_administrator',
+    fields: { email: user.email },
+  })
+  await expect(page.getByText(/Invitation sent/)).toBeVisible()
+  await page.keyboard.press('Escape')
+  await button('Add hospital').click()
+  await page.getByLabel('Hospital name').fill(hospital.name)
+  await page.getByLabel('First administrator email').fill(user.email)
+  await page.getByLabel('Trial length in days').fill('30')
+  await button('Review hospital').click()
+  const created = page.waitForRequest('**/rpc/platform_onboard')
+  await button('Create hospital').click()
+  expect((await created).postDataJSON()).toMatchObject({
+    hospital_name: hospital.name,
+    admin_email: user.email,
+    trial_days: 30,
+  })
+  await expect(page.getByText('Alex Example')).toBeVisible()
+})

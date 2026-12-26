@@ -25,6 +25,42 @@ export async function staff(request: Request, url: string, key: string) {
     if (!id || claims.sub !== id || !claims.session_id)
       return reply(401, 'unauthorized')
     const { tenant, operation, fields } = await request.json()
+    if (operation === 'invite_administrator') {
+      if (claims.aal !== 'aal2') return reply(403, 'denied')
+      if (typeof fields?.email !== 'string') return reply(400, 'invalid')
+      const approved = await fetch(
+        url + '/rest/v1/rpc/request_administrator_invite',
+        {
+          method: 'POST',
+          headers: {
+            apikey: key,
+            authorization,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ recipient: fields.email }),
+        },
+      )
+      if (!approved.ok) {
+        const error = await approved.json()
+        return error.code === 'P0001'
+          ? reply(429, 'limit')
+          : reply(403, 'denied')
+      }
+      const email = await approved.json()
+      if (typeof email !== 'string' || !email) return reply(403, 'denied')
+      const delivery = await fetch(url + '/auth/v1/invite', {
+        method: 'POST',
+        headers: {
+          apikey: key,
+          authorization: 'Bearer ' + key,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email }),
+      })
+      if (delivery.status === 429) return reply(429, 'limit')
+      if (!delivery.ok) return reply(502, 'delivery')
+      return reply(200, 'ok')
+    }
     if (
       typeof tenant !== 'string' ||
       typeof operation !== 'string' ||
