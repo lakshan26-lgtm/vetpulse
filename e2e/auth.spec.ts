@@ -149,6 +149,7 @@ test('recovery and invitation verify a link before password changes', async ({
   ).toEqual([
     '/auth/v1/verify',
     '/auth/v1/user',
+    '/auth/v1/user',
     '/auth/v1/verify',
     '/auth/v1/user',
   ])
@@ -1515,4 +1516,52 @@ test('unassigned staff can reach two-step verification without receiving platfor
   await expect(page.getByLabel('Six-digit authenticator code')).toBeVisible()
   await page.goto(web + '/platform/dashboard')
   await expect(page).toHaveURL(web + '/403')
+})
+
+test('MFA recovery requires a verified code before changing the password', async ({
+  page,
+}) => {
+  await api(page, () => [])
+  let writes = 0,
+    attempts = 0
+  await page.route('**/auth/v1/user', (r) => {
+    if (r.request().method() === 'PUT') {
+      writes++
+      return r.fulfill({ json: user })
+    }
+    return r.fulfill({
+      json: {
+        ...user,
+        factors: [{ id: 'factor', factor_type: 'totp', status: 'verified' }],
+      },
+    })
+  })
+  await page.route('**/auth/v1/factors/factor/challenge', (r) =>
+    r.fulfill({ json: { id: 'challenge', type: 'totp' } }),
+  )
+  await page.route('**/auth/v1/factors/factor/verify', (r) =>
+    ++attempts === 1
+      ? r.fulfill({
+          status: 422,
+          json: {
+            code: 'mfa_verification_failed',
+            error_code: 'mfa_verification_failed',
+            msg: 'Invalid code',
+          },
+        })
+      : r.fulfill({ json: session }),
+  )
+  await page.goto(web + '/reset-password#token_hash=fixture')
+  await page.getByLabel('New password').fill('new-password')
+  await page.getByLabel('Confirm password').fill('new-password')
+  await page.getByRole('button', { name: 'Save password' }).click()
+  const input = page.getByLabel('Six-digit authenticator code')
+  await input.fill('000000')
+  await page.getByRole('button', { name: 'Verify and save password' }).click()
+  await expect(page.getByRole('alert')).toContainText('Code not accepted')
+  expect(writes).toBe(0)
+  await input.fill('123456')
+  await page.getByRole('button', { name: 'Verify and save password' }).click()
+  await expect(page.getByText(/password is set/)).toBeVisible()
+  expect(writes).toBe(1)
 })

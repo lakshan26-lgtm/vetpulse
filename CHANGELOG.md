@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Password recovery now prompts enrolled users for an authenticator code before saving. An incorrect code can be retried without reusing the recovery link.
+
 - Platform access requires a verified second factor in the session and token. Use /authenticator to enroll or verify. Payment review also requires MFA. This update grants no roles.
 
 ### Added

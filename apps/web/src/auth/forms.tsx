@@ -125,21 +125,56 @@ export function SetPassword({ invite = false }: { invite?: boolean }) {
     setError,
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(passwordSchema) })
-  const valid = hasLink()
+  const [valid] = useState(hasLink)
+  const [pending, setPending] = useState<{
+    client: ReturnType<typeof createLinkClient>
+    factorId: string
+  }>()
+  const [code, setCode] = useState('')
+  const [codeError, setCodeError] = useState('')
   const submit = handleSubmit(async ({ password }) => {
-    const link = consumeLink()
-    if (!link || !configured) return
-    const client = createLinkClient()
+    if (!configured) return
+    const client = pending?.client ?? createLinkClient()
+    let waiting = false
+    let saved = false
     try {
-      const { error, data } = link.session
-        ? await client.auth.setSession(link.session)
-        : await client.auth.verifyOtp({
-            token_hash: link.token,
-            type: invite ? 'invite' : 'recovery',
-          })
-      if (error || !data.session) throw error
+      if (!pending) {
+        const link = consumeLink()
+        if (!link) throw Error()
+        const { error, data } = link.session
+          ? await client.auth.setSession(link.session)
+          : await client.auth.verifyOtp({
+              token_hash: link.token,
+              type: invite ? 'invite' : 'recovery',
+            })
+        if (error || !data.session) throw error
+        if (!invite) {
+          const factors = await client.auth.mfa.listFactors()
+          if (factors.error) throw factors.error
+          const factor = factors.data.totp[0]
+          if (factor) {
+            setPending({ client, factorId: factor.id })
+            waiting = true
+            return
+          }
+        }
+      } else {
+        setCode('')
+        const verification = await client.auth.mfa.challengeAndVerify({
+          factorId: pending.factorId,
+          code,
+        })
+        if (verification.error) {
+          if (verification.error.code !== 'mfa_verification_failed')
+            throw verification.error
+          setCodeError('Code not accepted. Enter a fresh authenticator code.')
+          waiting = true
+          return
+        }
+      }
       const result = await client.auth.updateUser({ password })
       if (result.error) throw result.error
+      saved = true
       setDone(true)
     } catch {
       setError('root', {
@@ -147,7 +182,12 @@ export function SetPassword({ invite = false }: { invite?: boolean }) {
           'The link or password could not be accepted. Request a new link.',
       })
     } finally {
-      await client.auth.signOut({ scope: invite ? 'local' : 'global' })
+      if (!waiting) {
+        setPending(undefined)
+        await client.auth.signOut({
+          scope: saved && !invite ? 'global' : 'local',
+        })
+      }
     }
   })
   return (
@@ -180,8 +220,33 @@ export function SetPassword({ invite = false }: { invite?: boolean }) {
             {...register('confirm')}
             error={errors.confirm?.message}
           />
+          {pending && (
+            <>
+              <p>
+                Enter the current code from your authenticator app to finish
+                resetting your password.
+              </p>
+              <Input
+                label="Six-digit authenticator code"
+                autoComplete="one-time-code"
+                inputMode="numeric"
+                required
+                pattern="[0-9]{6}"
+                value={code}
+                onChange={(e) => {
+                  setCode(e.target.value)
+                  setCodeError('')
+                }}
+              />
+              {codeError && <p role="alert">{codeError}</p>}
+            </>
+          )}
           <Button disabled={isSubmitting}>
-            {invite ? 'Accept invitation' : 'Save password'}
+            {pending
+              ? 'Verify and save password'
+              : invite
+                ? 'Accept invitation'
+                : 'Save password'}
           </Button>
         </form>
       )}
